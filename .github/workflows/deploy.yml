@@ -23,10 +23,18 @@ jobs:
           echo "POST create pages:"
           curl -s -o /tmp/post.json -w "%{http_code}\n" -X POST -H "Authorization: Bearer $GH_TOKEN" -H "Accept: application/vnd.github+json" \
             "https://api.github.com/repos/${{ github.repository }}/pages" \
-            -d '{"build_type":"legacy","source":{"branch":"main","path":"/"}}'
+            -d '{"build_type":"legacy","source":{"branch":"main","path":"/"}}' | tee /tmp/post.code
           cat /tmp/post.json; echo
           echo "PUT build_type:"
           curl -s -o /tmp/put.json -w "%{http_code}\n" -X PUT -H "Authorization: Bearer $GH_TOKEN" -H "Accept: application/vnd.github+json" \
             "https://api.github.com/repos/${{ github.repository }}/pages" \
-            -d '{"build_type":"legacy"}'
+            -d '{"build_type":"legacy"}' | tee /tmp/put.code
           cat /tmp/put.json; echo
+      - name: Save debug response to repo
+        run: |
+          { echo "POST code:"; cat /tmp/post.code 2>/dev/null; echo; cat /tmp/post.json 2>/dev/null; echo; echo "PUT code:"; cat /tmp/put.code 2>/dev/null; echo; cat /tmp/put.json 2>/dev/null; echo; } > pages-debug.txt
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add pages-debug.txt
+          git commit -m "debug pages api response" || echo "nothing to commit"
+          git push
