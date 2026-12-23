@@ -1,0 +1,51 @@
+name: deploy-zhiyi-gongheng
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: true
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Download page
+        run: |
+          curl -fsSL --retry 3 -o index.html "https://raw.githubusercontent.com/wocao999/wocao999.github.io/main/index.html"
+          touch .nojekyll
+          mkdir -p site
+          cp index.html site/index.html
+          cp .nojekyll site/.nojekyll
+          ls -l index.html
+      - name: Commit page to main
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add index.html .nojekyll
+          git commit -m "publish prototype page" || echo "nothing to commit"
+          git push
+      - name: Setup Pages
+        uses: actions/configure-pages@v5
+        with:
+          enablement: true
+      - name: Upload artifact
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: site
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4
