@@ -1,0 +1,2075 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>智医共衡 · 区域医疗协同平台（原型演示）</title>
+<style>
+/* ===== 基础变量 ===== */
+:root{
+  --bg:#F3F8FB;
+  --bg-deco-1:rgba(15,169,143,.13);
+  --bg-deco-2:rgba(37,99,235,.12);
+  --card:#FFFFFF;
+  --card-glass:rgba(255,255,255,.78);
+  --ink:#0B1B2B;
+  --ink-2:#41566C;
+  --ink-3:#7D91A5;
+  --line:rgba(11,27,43,.08);
+  --line-2:rgba(11,27,43,.16);
+  --teal:#0FA98F;
+  --teal-soft:rgba(15,169,143,.10);
+  --blue:#2563EB;
+  --blue-soft:rgba(37,99,235,.09);
+  --danger:#DC3B41;
+  --danger-soft:rgba(220,59,65,.10);
+  --warn:#C9821B;
+  --warn-soft:rgba(201,130,27,.11);
+  --ok:#0E9F87;
+  --ok-soft:rgba(14,159,135,.10);
+  --grad:linear-gradient(135deg,#0FA98F 0%,#2563EB 100%);
+  --shadow:0 1px 2px rgba(11,27,43,.04),0 14px 34px -12px rgba(11,27,43,.16);
+  --shadow-soft:0 1px 2px rgba(11,27,43,.03),0 8px 20px -10px rgba(11,27,43,.12);
+  --radius:18px;
+  --radius-sm:12px;
+  --topbar-bg:rgba(243,248,251,.86);
+}
+body.theme-dark{
+  --bg:#071120;
+  --bg-deco-1:rgba(22,194,163,.20);
+  --bg-deco-2:rgba(59,130,246,.20);
+  --card:rgba(255,255,255,.058);
+  --card-glass:rgba(255,255,255,.07);
+  --ink:#E9F2FA;
+  --ink-2:#ADC2D4;
+  --ink-3:#71899E;
+  --line:rgba(255,255,255,.08);
+  --line-2:rgba(255,255,255,.17);
+  --shadow:0 1px 2px rgba(0,0,0,.3),0 18px 40px -18px rgba(0,0,0,.6);
+  --shadow-soft:0 10px 26px -14px rgba(0,0,0,.5);
+  --topbar-bg:rgba(7,17,32,.74);
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{-webkit-text-size-adjust:100%}
+body{
+  font-family:"PingFang SC","Microsoft YaHei","Source Han Sans SC","Noto Sans SC",system-ui,-apple-system,"Segoe UI",sans-serif;
+  background:var(--bg);
+  color:var(--ink);
+  line-height:1.55;
+  min-height:100vh;
+  -webkit-font-smoothing:antialiased;
+  background-image:
+    radial-gradient(900px 600px at 12% -10%, var(--bg-deco-1), transparent 62%),
+    radial-gradient(1000px 700px at 92% 0%, var(--bg-deco-2), transparent 60%);
+  background-attachment:fixed;
+  transition:background-color .3s ease,color .3s ease;
+}
+h1,h2,h3,h4{font-weight:650;letter-spacing:-.01em}
+button{font-family:inherit;cursor:pointer;border:none;background:none;color:inherit}
+input,select,textarea{font-family:inherit;color:inherit}
+a{color:inherit;text-decoration:none}
+ul,ol{list-style:none}
+
+/* 图标统一尺寸，避免无宽高的 SVG 撑坏布局 */
+.card-title svg,.card-note svg,.disclaimer svg,.policy-item svg,.screen-clock svg,
+.kpi-label svg,.kpi-mini-label svg,.empty-icon svg,.record-icon svg,
+.quick-icon svg,.hosp-actions svg,.badge svg,.btn svg,.modal-close svg{flex:none;display:block}
+.card-title svg{width:16px;height:16px}
+.disclaimer svg,.policy-item svg{width:14px;height:14px}
+.screen-clock svg{width:14px;height:14px}
+.kpi-label svg,.kpi-mini-label svg{width:13px;height:13px}
+.empty-icon svg{width:22px;height:22px}
+.record-icon svg{width:15px;height:15px}
+.quick-icon svg{width:18px;height:18px}
+.btn svg{width:14px;height:14px}
+.badge svg{width:11px;height:11px}
+
+/* ===== 顶栏 ===== */
+.topbar{
+  position:sticky;top:0;z-index:40;
+  display:flex;align-items:center;gap:18px;
+  padding:0 26px;height:66px;
+  background:var(--topbar-bg);
+  backdrop-filter:blur(18px) saturate(1.3);
+  -webkit-backdrop-filter:blur(18px) saturate(1.3);
+  border-bottom:1px solid var(--line);
+}
+.brand{display:flex;align-items:center;gap:11px;flex:none}
+.logo-mark{
+  width:36px;height:36px;border-radius:11px;
+  background:var(--grad);
+  display:flex;align-items:center;justify-content:center;
+  box-shadow:0 8px 18px -8px rgba(15,169,143,.65);
+}
+.logo-mark svg{width:20px;height:20px;stroke:#fff;fill:none;stroke-width:1.9}
+.brand-text{display:flex;flex-direction:column;line-height:1.15}
+.brand-name{font-size:16.5px;font-weight:700;letter-spacing:.01em}
+.brand-sub{font-size:10.5px;color:var(--ink-3);letter-spacing:.14em;text-transform:uppercase}
+.role-switch{
+  display:flex;gap:2px;padding:3px;border-radius:12px;
+  background:var(--card);border:1px solid var(--line);
+  box-shadow:var(--shadow-soft);
+}
+.role-btn{
+  padding:7px 14px;border-radius:9px;font-size:13px;color:var(--ink-2);
+  transition:.18s;white-space:nowrap;
+}
+.role-btn:hover{color:var(--ink)}
+.role-btn.active{background:var(--grad);color:#fff;font-weight:600;box-shadow:0 6px 14px -8px rgba(15,169,143,.7)}
+.topbar-right{margin-left:auto;display:flex;align-items:center;gap:9px}
+.icon-btn{
+  width:34px;height:34px;border-radius:9px;display:flex;align-items:center;justify-content:center;
+  color:var(--ink-2);border:1px solid var(--line);background:var(--card);transition:.18s;
+}
+.icon-btn:hover{border-color:var(--line-2);color:var(--ink)}
+.ghost-btn{
+  display:flex;align-items:center;gap:6px;padding:7px 12px;border-radius:9px;
+  border:1px solid var(--line);background:var(--card);font-size:12.5px;color:var(--ink-2);transition:.18s;
+}
+.ghost-btn:hover{border-color:var(--line-2);color:var(--ink);transform:translateY(-1px)}
+.user-chip{display:flex;align-items:center;gap:8px;padding:4px 10px 4px 4px;border-radius:100px;border:1px solid var(--line);background:var(--card)}
+.avatar{width:27px;height:27px;border-radius:50%;background:linear-gradient(135deg,#2563EB,#0FA98F);display:flex;align-items:center;justify-content:center;color:#fff;font-size:12px;font-weight:700}
+.user-name{font-size:12.5px;font-weight:600}
+.user-role{font-size:10.5px;color:var(--ink-3)}
+
+/* ===== 二级导航 ===== */
+.subnav{
+  display:flex;gap:4px;padding:4px;margin:0 0 20px;width:fit-content;max-width:100%;
+  border-radius:12px;background:var(--card);border:1px solid var(--line);
+  box-shadow:var(--shadow-soft);overflow:auto;
+}
+.subnav::-webkit-scrollbar{height:0}
+.subnav-btn{
+  padding:7px 15px;border-radius:9px;font-size:12.5px;color:var(--ink-2);
+  white-space:nowrap;transition:.16s;
+}
+.subnav-btn:hover{color:var(--teal)}
+.subnav-btn.active{
+  background:var(--teal-soft);color:var(--teal);font-weight:650;
+  box-shadow:inset 0 0 0 1px rgba(15,169,143,.25);
+}
+
+/* ===== 布局 ===== */
+.shell{max-width:1240px;margin:0 auto;padding:24px 26px 120px}
+.view{animation:fadeUp .32s ease both}
+@keyframes fadeUp{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+.page-head{display:flex;align-items:flex-end;justify-content:space-between;gap:18px;margin-bottom:20px}
+.eyebrow{font-size:11px;letter-spacing:.18em;text-transform:uppercase;color:var(--teal);font-weight:600;margin-bottom:6px}
+.page-title{font-size:25px;line-height:1.25}
+.page-sub{font-size:13px;color:var(--ink-3);margin-top:5px}
+
+/* ===== 通用卡片 ===== */
+.card{
+  background:var(--card);border:1px solid var(--line);border-radius:var(--radius);
+  box-shadow:var(--shadow-soft);padding:20px;
+  transition:transform .2s ease,box-shadow .2s ease,border-color .2s ease;
+}
+.card.hoverable:hover{transform:translateY(-2px);box-shadow:var(--shadow);border-color:var(--line-2)}
+.glass{
+  background:var(--card-glass);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);
+}
+.card-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:14px}
+.card-title{font-size:14.5px;font-weight:650;display:flex;align-items:center;gap:8px}
+.card-note{font-size:11.5px;color:var(--ink-3)}
+
+/* ===== 徽章 / 标签 ===== */
+.badge{display:inline-flex;align-items:center;gap:4px;padding:3px 9px;border-radius:100px;font-size:11px;font-weight:600;letter-spacing:.01em;white-space:nowrap}
+.badge.ok{background:var(--ok-soft);color:var(--ok)}
+.badge.warn{background:var(--warn-soft);color:var(--warn)}
+.badge.danger{background:var(--danger-soft);color:var(--danger)}
+.badge.blue{background:var(--blue-soft);color:var(--blue)}
+.badge.teal{background:var(--teal-soft);color:var(--teal)}
+.badge.line{border:1px solid var(--line-2);color:var(--ink-2);background:transparent}
+.tag{display:inline-flex;align-items:center;padding:2.5px 8px;border-radius:7px;font-size:11px;background:var(--teal-soft);color:var(--teal);font-weight:500}
+
+/* ===== 按钮 ===== */
+.btn{
+  display:inline-flex;align-items:center;justify-content:center;gap:7px;
+  padding:10px 18px;border-radius:11px;font-size:13.5px;font-weight:600;
+  transition:.18s;white-space:nowrap;
+}
+.btn-primary{background:var(--grad);color:#fff;box-shadow:0 10px 22px -12px rgba(15,169,143,.8)}
+.btn-primary:hover{transform:translateY(-1px);box-shadow:0 14px 26px -12px rgba(15,169,143,.9)}
+.btn-soft{background:var(--teal-soft);color:var(--teal);border:1px solid rgba(15,169,143,.2)}
+.btn-soft:hover{background:rgba(15,169,143,.16)}
+.btn-outline{border:1px solid var(--line-2);color:var(--ink-2);background:var(--card)}
+.btn-outline:hover{border-color:var(--teal);color:var(--teal)}
+.btn-danger{background:var(--danger-soft);color:var(--danger);border:1px solid rgba(220,59,65,.22)}
+.btn-sm{padding:6px 12px;font-size:12px;border-radius:9px}
+.btn:disabled{opacity:.45;cursor:not-allowed;transform:none}
+
+/* ===== 首页：驾驶舱 ===== */
+.hero-grid{display:grid;grid-template-columns:1.08fr .92fr;gap:16px;margin-bottom:16px}
+.hero-card{
+  position:relative;overflow:hidden;border-radius:var(--radius);padding:22px;
+  background:linear-gradient(150deg,#0A2540 0%,#0C3550 45%,#0B4A54 100%);
+  color:#EAF6FF;border:1px solid rgba(255,255,255,.12);
+  box-shadow:0 22px 48px -22px rgba(6,28,48,.6);
+}
+.hero-card::after{
+  content:"";position:absolute;inset:0;pointer-events:none;
+  background:radial-gradient(420px 240px at 88% 8%,rgba(22,194,163,.28),transparent 70%),
+             radial-gradient(320px 200px at 4% 96%,rgba(59,130,246,.25),transparent 72%);
+}
+.hero-top{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;position:relative;z-index:1}
+.hero-label{font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:rgba(233,246,255,.62)}
+.hero-title{font-size:15.5px;font-weight:650;margin-top:3px}
+.region-select{
+  position:relative;z-index:1;display:flex;align-items:center;gap:6px;
+  padding:6px 11px;border-radius:9px;border:1px solid rgba(255,255,255,.18);
+  background:rgba(255,255,255,.08);color:#EAF6FF;font-size:12px;
+}
+.region-select select{background:transparent;border:none;color:#EAF6FF;font-size:12px;outline:none;appearance:none;padding-right:2px}
+.region-select select option{color:#0B1B2B}
+.hero-body{position:relative;z-index:1;display:flex;align-items:center;gap:22px;margin-top:16px}
+.gauge-wrap{position:relative;flex:none;width:168px;height:168px}
+.gauge-wrap svg{display:block}
+.gauge-center{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px}
+.gauge-num{font-size:38px;font-weight:750;letter-spacing:-.03em;font-variant-numeric:tabular-nums;line-height:1;color:#fff}
+.gauge-unit{font-size:11px;color:rgba(233,246,255,.6);letter-spacing:.1em}
+.gauge-tag{
+  margin-top:5px;font-size:10.5px;padding:2px 8px;border-radius:100px;
+  background:rgba(22,194,163,.2);color:#5FE6CD;border:1px solid rgba(22,194,163,.3);
+}
+.hero-metrics{flex:1;display:flex;flex-direction:column;gap:11px;min-width:0}
+.metric-row{display:flex;flex-direction:column;gap:5px}
+.metric-head{display:flex;align-items:baseline;justify-content:space-between;gap:8px}
+.metric-name{font-size:11.5px;color:rgba(233,246,255,.72)}
+.metric-val{font-size:13px;font-weight:650;font-variant-numeric:tabular-nums;color:#EAF6FF}
+.metric-bar{height:5px;border-radius:100px;background:rgba(255,255,255,.14);overflow:hidden}
+.metric-fill{height:100%;border-radius:100px;background:linear-gradient(90deg,#16C2A3,#5BC8FF);transition:width .9s cubic-bezier(.2,.7,.3,1)}
+.hero-foot{
+  position:relative;z-index:1;margin-top:16px;padding-top:13px;border-top:1px solid rgba(255,255,255,.13);
+  display:flex;align-items:center;gap:8px;font-size:11.5px;color:rgba(233,246,255,.72);
+}
+.pulse-dot{width:6px;height:6px;border-radius:50%;background:#5FE6CD;box-shadow:0 0 0 4px rgba(95,230,205,.18);flex:none}
+
+.side-stack{display:grid;grid-template-rows:auto auto;gap:16px}
+.kpi-mini-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.kpi-mini{
+  border:1px solid var(--line);border-radius:14px;padding:14px 15px;background:var(--card);
+  box-shadow:var(--shadow-soft);display:flex;flex-direction:column;gap:3px;
+}
+.kpi-mini-label{font-size:11px;color:var(--ink-3);display:flex;align-items:center;gap:5px}
+.kpi-mini-value{font-size:24px;font-weight:720;font-variant-numeric:tabular-nums;letter-spacing:-.02em;line-height:1.15}
+.kpi-mini-note{font-size:10.5px;color:var(--ink-3)}
+.trend-card{flex:1;padding:18px 20px}
+.delta{font-size:11px;font-weight:600;color:var(--ok);display:inline-flex;align-items:center;gap:3px}
+
+/* ===== 快捷入口 ===== */
+.quick-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin:16px 0 22px}
+.quick-item{
+  display:flex;align-items:center;gap:12px;padding:15px 16px;border-radius:14px;
+  border:1px solid var(--line);background:var(--card);box-shadow:var(--shadow-soft);
+  transition:.2s;text-align:left;
+}
+.quick-item:hover{transform:translateY(-2px);border-color:rgba(15,169,143,.4);box-shadow:var(--shadow)}
+.quick-icon{width:38px;height:38px;border-radius:11px;display:flex;align-items:center;justify-content:center;flex:none;background:var(--teal-soft);color:var(--teal)}
+.quick-icon.blue{background:var(--blue-soft);color:var(--blue)}
+.quick-text{display:flex;flex-direction:column;gap:1px;min-width:0}
+.quick-title{font-size:13px;font-weight:650}
+.quick-desc{font-size:11px;color:var(--ink-3);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+
+/* ===== 机构卡片 ===== */
+.section-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:0 0 12px}
+.section-title{font-size:15.5px;font-weight:650;display:flex;align-items:center;gap:9px}
+.section-title .dot{width:4px;height:15px;border-radius:3px;background:var(--grad)}
+.section-hint{font-size:11.5px;color:var(--ink-3)}
+.hosp-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+.hosp-card{display:flex;flex-direction:column;gap:11px;padding:17px}
+.hosp-top{display:flex;align-items:flex-start;justify-content:space-between;gap:10px}
+.hosp-name-wrap{display:flex;align-items:center;gap:9px;min-width:0}
+.hosp-badge{
+  width:38px;height:34px;border-radius:9px;display:flex;align-items:center;justify-content:center;
+  font-size:9.5px;font-weight:700;flex:none;color:#fff;background:#0FA98F;
+  line-height:1.1;text-align:center;white-space:nowrap;padding:2px;letter-spacing:.02em;
+}
+.hosp-badge.l2{background:#2563EB}
+.hosp-badge.l3{background:#6D3BEA}
+.hosp-badge.spec{background:#C2410C}
+.hosp-name{font-size:14px;font-weight:650;line-height:1.35;overflow:hidden;display:-webkit-box;-webkit-line-clamp:1;-webkit-box-orient:vertical}
+.hosp-meta{font-size:11px;color:var(--ink-3);margin-top:2px}
+.hosp-tags{display:flex;flex-wrap:wrap;gap:5px}
+.hosp-stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;padding:10px 0;border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+.stat-cell{display:flex;flex-direction:column;gap:1px;align-items:flex-start}
+.stat-label{font-size:10px;color:var(--ink-3)}
+.stat-value{font-size:15px;font-weight:680;font-variant-numeric:tabular-nums;line-height:1.2}
+.stat-value.warn{color:var(--warn)}
+.stat-value.ok{color:var(--ok)}
+.hosp-actions{display:flex;gap:7px;margin-top:auto}
+.hosp-actions .btn{flex:1;padding:8px 0;font-size:12px}
+.queue-hint{font-size:10.5px;color:var(--ink-3);display:flex;align-items:center;gap:5px}
+
+/* ===== 政策条 ===== */
+.policy-bar{
+  margin-top:22px;border-radius:14px;padding:14px 20px;
+  display:flex;align-items:center;gap:18px;flex-wrap:wrap;
+  background:linear-gradient(90deg,rgba(15,169,143,.10),rgba(37,99,235,.07));
+  border:1px solid rgba(15,169,143,.18);
+}
+.policy-label{font-size:11px;font-weight:700;letter-spacing:.14em;color:var(--teal);text-transform:uppercase;flex:none}
+.policy-items{display:flex;gap:20px;flex-wrap:wrap}
+.policy-item{display:flex;align-items:center;gap:6px;font-size:12.5px;color:var(--ink-2)}
+
+/* ===== 导诊 ===== */
+.triage-grid{display:grid;grid-template-columns:1.02fr .98fr;gap:18px;align-items:start}
+.input-card{padding:22px}
+.field-label{font-size:12px;color:var(--ink-2);font-weight:600;margin-bottom:8px;display:flex;align-items:center;justify-content:space-between}
+.field-label .opt{font-size:10.5px;color:var(--ink-3);font-weight:400}
+.sym-input{
+  width:100%;min-height:86px;resize:vertical;padding:13px 14px;border-radius:12px;
+  border:1px solid var(--line-2);background:var(--card);font-size:14px;line-height:1.6;outline:none;
+  transition:.18s;
+}
+.sym-input:focus{border-color:var(--teal);box-shadow:0 0 0 3px var(--teal-soft)}
+.chip-wrap{display:flex;flex-wrap:wrap;gap:7px;margin-top:10px}
+.chip{
+  padding:5px 11px;border-radius:100px;font-size:12px;border:1px solid var(--line-2);
+  color:var(--ink-2);background:var(--card);transition:.16s;
+}
+.chip:hover{border-color:var(--teal);color:var(--teal)}
+.chip.on{background:var(--teal-soft);border-color:rgba(15,169,143,.45);color:var(--teal);font-weight:600}
+.form-row{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:14px}
+.mini-field{display:flex;flex-direction:column;gap:6px}
+.mini-field span{font-size:11.5px;color:var(--ink-3)}
+.mini-input,.mini-select{
+  padding:9px 11px;border-radius:10px;border:1px solid var(--line-2);background:var(--card);
+  font-size:13px;outline:none;transition:.16s;
+}
+.mini-input:focus,.mini-select:focus{border-color:var(--teal)}
+.check-row{display:flex;align-items:center;gap:8px;margin-top:14px;font-size:12.5px;color:var(--ink-2)}
+.check-row input{width:15px;height:15px;accent-color:var(--teal)}
+.disclaimer{
+  margin-top:16px;display:flex;gap:8px;padding:11px 13px;border-radius:11px;
+  background:var(--warn-soft);color:var(--warn);font-size:11.5px;line-height:1.6;
+}
+.q-progress{display:flex;gap:5px;margin-bottom:14px}
+.q-dot{height:4px;border-radius:100px;background:var(--line-2);flex:1;transition:.3s}
+.q-dot.done{background:var(--teal)}
+.q-card{border:1px solid var(--teal-soft);border-radius:13px;padding:15px;background:linear-gradient(180deg,rgba(15,169,143,.05),transparent)}
+.q-index{font-size:10.5px;letter-spacing:.12em;color:var(--teal);font-weight:700}
+.q-text{font-size:14px;margin:7px 0 12px;line-height:1.6}
+.q-opts{display:flex;flex-wrap:wrap;gap:8px}
+.q-opt{
+  padding:8px 14px;border-radius:10px;border:1px solid var(--line-2);background:var(--card);
+  font-size:12.5px;transition:.16s;
+}
+.q-opt:hover{border-color:var(--teal);color:var(--teal);transform:translateY(-1px)}
+.result-card{padding:20px;display:flex;flex-direction:column;gap:16px}
+.risk-head{display:flex;align-items:center;gap:13px}
+.risk-badge{
+  width:56px;height:56px;border-radius:15px;display:flex;align-items:center;justify-content:center;
+  font-size:12px;font-weight:750;flex:none;color:#fff;
+}
+.risk-badge.high{background:linear-gradient(135deg,#E5484D,#C0262C)}
+.risk-badge.mid{background:linear-gradient(135deg,#F0A227,#C46B0C)}
+.risk-badge.low{background:linear-gradient(135deg,#0FA98F,#0B7C74)}
+.risk-title{font-size:17px;font-weight:700;line-height:1.3}
+.risk-sub{font-size:12px;color:var(--ink-3);margin-top:2px}
+.compare-grid{display:grid;grid-template-columns:1fr 1fr;gap:11px}
+.compare-card{border:1px solid var(--line);border-radius:13px;padding:13px 14px;background:var(--card);position:relative}
+.compare-card.recommended{border-color:rgba(15,169,143,.5);box-shadow:0 0 0 3px var(--teal-soft)}
+.rec-flag{position:absolute;top:-9px;right:10px;background:var(--grad);color:#fff;font-size:9.5px;padding:2px 8px;border-radius:100px;font-weight:600}
+.compare-name{font-size:12.5px;font-weight:650;display:flex;align-items:center;justify-content:space-between;gap:6px}
+.compare-list{display:flex;flex-direction:column;gap:6px;margin-top:10px}
+.compare-row{display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:11.5px}
+.compare-row .k{color:var(--ink-3)}
+.compare-row .v{font-weight:600;font-variant-numeric:tabular-nums}
+.suitability{margin-top:10px;padding-top:9px;border-top:1px dashed var(--line-2);font-size:11px;color:var(--ink-2);line-height:1.55}
+.result-actions{display:flex;gap:8px;flex-wrap:wrap}
+.empty-state{
+  border:1px dashed var(--line-2);border-radius:14px;padding:38px 22px;text-align:center;
+  display:flex;flex-direction:column;align-items:center;gap:9px;
+}
+.empty-icon{width:52px;height:52px;border-radius:14px;background:var(--teal-soft);display:flex;align-items:center;justify-content:center;color:var(--teal)}
+.empty-title{font-size:14px;font-weight:650}
+.empty-desc{font-size:12px;color:var(--ink-3);max-width:320px;line-height:1.65}
+
+/* ===== 匹配与预约 ===== */
+.toolbar{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:16px}
+.toolbar-group{display:flex;align-items:center;gap:6px}
+.toolbar-label{font-size:11.5px;color:var(--ink-3);margin-right:2px}
+.sort-btn{padding:6px 12px;border-radius:9px;font-size:12px;border:1px solid var(--line);background:var(--card);color:var(--ink-2);transition:.16s}
+.sort-btn.active{background:var(--grad);color:#fff;border-color:transparent;font-weight:600}
+.filter-select{padding:6px 10px;border-radius:9px;border:1px solid var(--line);background:var(--card);font-size:12px;color:var(--ink-2);outline:none}
+.match-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:14px}
+.match-row{display:flex;align-items:center;justify-content:space-between;gap:14px;padding:16px 18px}
+.match-left{display:flex;align-items:center;gap:12px;min-width:0;flex:1}
+.match-info{min-width:0;display:flex;flex-direction:column;gap:3px}
+.match-name{font-size:14px;font-weight:650;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.match-meta{font-size:11px;color:var(--ink-3);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.match-right{display:flex;align-items:center;gap:10px;flex:none}
+.match-score{display:flex;flex-direction:column;align-items:flex-end;gap:1px}
+.score-num{font-size:17px;font-weight:700;color:var(--teal);font-variant-numeric:tabular-nums;line-height:1}
+.score-label{font-size:9.5px;color:var(--ink-3)}
+
+/* ===== 转诊 ===== */
+.referral-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px;align-items:start}
+.form-card{padding:20px}
+.form-grid{display:grid;grid-template-columns:1fr 1fr;gap:11px}
+.form-grid .full{grid-column:1/-1}
+.form-field{display:flex;flex-direction:column;gap:5px}
+.form-field span{font-size:11.5px;color:var(--ink-3)}
+.form-field input,.form-field select,.form-field textarea{
+  padding:9px 11px;border-radius:10px;border:1px solid var(--line-2);background:var(--card);
+  font-size:12.8px;outline:none;width:100%;transition:.16s;
+}
+.form-field input:focus,.form-field select:focus,.form-field textarea:focus{border-color:var(--teal);box-shadow:0 0 0 3px var(--teal-soft)}
+.form-field textarea{min-height:66px;resize:vertical;line-height:1.6}
+.check-grid{display:flex;flex-wrap:wrap;gap:7px;margin-top:2px}
+.check-chip{padding:5.5px 10px;border-radius:8px;border:1px solid var(--line-2);font-size:11.5px;color:var(--ink-2);background:var(--card);transition:.16s}
+.check-chip.on{background:var(--teal-soft);border-color:rgba(15,169,143,.45);color:var(--teal);font-weight:600}
+.summary-card{
+  border:1px solid var(--line);border-radius:13px;padding:15px 16px;background:var(--card);
+  font-size:12.4px;line-height:1.8;color:var(--ink-2);
+}
+.summary-card .sum-title{font-size:13.5px;font-weight:700;color:var(--ink);margin-bottom:8px;display:flex;align-items:center;justify-content:space-between}
+.sum-row{display:flex;gap:8px;padding:3px 0}
+.sum-key{color:var(--ink-3);flex:none;width:62px;font-size:11.5px}
+.sum-val{flex:1}
+.timeline{display:flex;flex-direction:column;gap:0;margin-top:4px}
+.tl-item{display:flex;gap:12px;position:relative;padding-bottom:17px}
+.tl-item:last-child{padding-bottom:0}
+.tl-rail{position:relative;flex:none;width:18px;display:flex;justify-content:center}
+.tl-dot{width:9px;height:9px;border-radius:50%;background:var(--line-2);margin-top:5px;z-index:1;transition:.3s}
+.tl-dot.done{background:var(--teal);box-shadow:0 0 0 4px var(--teal-soft)}
+.tl-dot.active{background:var(--blue);box-shadow:0 0 0 4px var(--blue-soft)}
+.tl-line{position:absolute;top:14px;bottom:-3px;width:1.5px;background:var(--line-2)}
+.tl-line.done{background:rgba(15,169,143,.45)}
+.tl-body{flex:1;min-width:0}
+.tl-name{font-size:12.8px;font-weight:600;display:flex;align-items:center;gap:7px}
+.tl-time{font-size:10.5px;color:var(--ink-3);margin-top:1px}
+.tl-note{font-size:11px;color:var(--ink-3);margin-top:3px}
+
+/* ===== 工作台 ===== */
+.tab-bar{display:flex;gap:4px;padding:4px;border-radius:12px;background:var(--card);border:1px solid var(--line);margin-bottom:16px;width:fit-content}
+.tab-btn{padding:7px 16px;border-radius:9px;font-size:12.8px;color:var(--ink-2);transition:.16s}
+.tab-btn.active{background:var(--grad);color:#fff;font-weight:600}
+.list-stack{display:flex;flex-direction:column;gap:11px}
+.task-row{display:flex;align-items:flex-start;justify-content:space-between;gap:14px;padding:15px 17px}
+.task-main{flex:1;min-width:0;display:flex;flex-direction:column;gap:5px}
+.task-title{font-size:13.6px;font-weight:650;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.task-desc{font-size:11.8px;color:var(--ink-3);line-height:1.6}
+.task-meta{display:flex;gap:14px;flex-wrap:wrap;font-size:11px;color:var(--ink-3);margin-top:2px}
+.task-actions{display:flex;gap:7px;flex:none;align-items:center}
+.pool-table{width:100%;border-collapse:collapse;font-size:12.4px}
+.pool-table th{text-align:left;font-size:11.5px;color:var(--ink-3);font-weight:500;padding:9px 10px;border-bottom:1px solid var(--line)}
+.pool-table td{padding:11px 10px;border-bottom:1px solid var(--line);vertical-align:middle}
+.pool-table tr:last-child td{border-bottom:none}
+.pool-table td span{font-variant-numeric:tabular-nums}
+.mini-track{height:5px;border-radius:100px;background:var(--line-2);width:82px;overflow:hidden;display:inline-block;vertical-align:middle}
+.mini-track .fill{height:100%;border-radius:100px;background:linear-gradient(90deg,#16C2A3,#5BC8FF)}
+.mini-track .fill.warn{background:linear-gradient(90deg,#F0A227,#DC3B41)}
+
+/* ===== 我的 ===== */
+.profile-grid{display:grid;grid-template-columns:.9fr 1.1fr;gap:16px;align-items:start}
+.profile-hero{display:flex;flex-direction:column;gap:14px;padding:20px}
+.profile-top{display:flex;align-items:center;gap:13px}
+.big-avatar{width:54px;height:54px;border-radius:15px;background:linear-gradient(135deg,#2563EB,#0FA98F);display:flex;align-items:center;justify-content:center;color:#fff;font-size:20px;font-weight:700;flex:none}
+.profile-name{font-size:17px;font-weight:700}
+.profile-meta{font-size:11.5px;color:var(--ink-3);margin-top:2px}
+.info-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.info-cell{border:1px solid var(--line);border-radius:11px;padding:11px 12px;display:flex;flex-direction:column;gap:2px}
+.info-label{font-size:10.5px;color:var(--ink-3)}
+.info-value{font-size:13px;font-weight:650}
+.record-list{display:flex;flex-direction:column;gap:9px}
+.record-row{display:flex;align-items:center;gap:11px;padding:11px 12px;border:1px solid var(--line);border-radius:11px}
+.record-icon{width:30px;height:30px;border-radius:9px;display:flex;align-items:center;justify-content:center;flex:none;background:var(--blue-soft);color:var(--blue)}
+.record-main{flex:1;min-width:0;display:flex;flex-direction:column;gap:1px}
+.record-title{font-size:12.5px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.record-desc{font-size:10.8px;color:var(--ink-3)}
+.record-side{font-size:10.5px;color:var(--ink-3);flex:none}
+
+/* ===== 成效分析 ===== */
+.kpi-strip{display:grid;grid-template-columns:repeat(4,1fr);gap:13px;margin-bottom:16px}
+.kpi-card{padding:16px 17px;display:flex;flex-direction:column;gap:6px;position:relative;overflow:hidden}
+.kpi-card .kpi-label{font-size:11px;color:var(--ink-3);display:flex;align-items:center;gap:5px}
+.kpi-card .kpi-value{font-size:28px;font-weight:730;letter-spacing:-.025em;font-variant-numeric:tabular-nums;line-height:1.1}
+.kpi-card .kpi-foot{font-size:10.8px;color:var(--ink-3);display:flex;align-items:center;gap:5px}
+.chart-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.chart-card{padding:18px 20px}
+.chart-svg{width:100%;display:block}
+.legend-row{display:flex;gap:14px;flex-wrap:wrap;margin-top:8px}
+.legend-item{display:flex;align-items:center;gap:5px;font-size:11px;color:var(--ink-3)}
+.legend-swatch{width:9px;height:9px;border-radius:2.5px}
+
+/* ===== 大屏模式 ===== */
+.theme-dark .card{box-shadow:var(--shadow),inset 0 1px 0 rgba(255,255,255,.04)}
+.screen-head{display:flex;align-items:center;justify-content:space-between;gap:16px;margin-bottom:18px;flex-wrap:wrap}
+.screen-title{display:flex;flex-direction:column;gap:4px}
+.screen-title .eyebrow{margin-bottom:0}
+.screen-title h1{font-size:27px;letter-spacing:-.015em}
+.screen-clock{font-size:12px;color:var(--ink-3);font-variant-numeric:tabular-nums;display:flex;align-items:center;gap:8px}
+.screen-kpi{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-bottom:16px}
+.screen-kpi-item{
+  padding:18px 20px;border-radius:16px;border:1px solid var(--line);
+  background:linear-gradient(160deg,rgba(255,255,255,.07),rgba(255,255,255,.02));
+  display:flex;flex-direction:column;gap:5px;position:relative;overflow:hidden;
+}
+.screen-kpi-item::before{content:"";position:absolute;left:0;top:0;bottom:0;width:2px;background:var(--grad)}
+.screen-kpi-label{font-size:11px;color:var(--ink-3);letter-spacing:.06em}
+.screen-kpi-value{font-size:34px;font-weight:750;letter-spacing:-.035em;font-variant-numeric:tabular-nums;line-height:1.05}
+.screen-kpi-unit{font-size:12px;color:var(--ink-3);margin-left:3px}
+.screen-grid{display:grid;grid-template-columns:1.25fr 1fr;gap:16px;margin-bottom:16px}
+.screen-grid-3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:16px}
+.screen-foot{display:flex;align-items:center;justify-content:space-between;gap:14px;font-size:11px;color:var(--ink-3);margin-top:18px;padding-top:14px;border-top:1px solid var(--line)}
+
+/* ===== 弹窗 ===== */
+.modal-mask{
+  position:fixed;inset:0;z-index:70;background:rgba(6,16,28,.5);
+  backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);
+  display:flex;align-items:center;justify-content:center;padding:24px;
+  animation:fadeIn .18s ease both;
+}
+@keyframes fadeIn{from{opacity:0}to{opacity:1}}
+.modal{
+  width:min(720px,100%);max-height:86vh;overflow:auto;border-radius:20px;
+  background:var(--card);border:1px solid var(--line-2);
+  box-shadow:0 32px 80px -20px rgba(0,0,0,.42);
+  animation:pop .22s cubic-bezier(.2,.9,.3,1) both;
+}
+body.theme-dark .modal{background:#0C1B2E}
+@keyframes pop{from{opacity:0;transform:translateY(12px) scale(.98)}to{opacity:1;transform:none}}
+.modal-head{display:flex;align-items:flex-start;justify-content:space-between;gap:14px;padding:20px 22px 0}
+.modal-title{font-size:18px;font-weight:700}
+.modal-sub{font-size:11.5px;color:var(--ink-3);margin-top:3px}
+.modal-close{width:30px;height:30px;border-radius:8px;display:flex;align-items:center;justify-content:center;color:var(--ink-3);border:1px solid var(--line)}
+.modal-close:hover{color:var(--ink);border-color:var(--line-2)}
+.modal-body{padding:18px 22px 22px}
+.modal-foot{display:flex;justify-content:flex-end;gap:9px;padding:0 22px 22px}
+
+/* 二维码占位 */
+.qr-box{display:flex;flex-direction:column;align-items:center;gap:10px}
+.qr-grid{display:grid;grid-template-columns:repeat(21,1fr);width:150px;height:150px;padding:9px;border-radius:12px;background:#fff;border:1px solid var(--line-2)}
+.qr-cell{border-radius:1px}
+.qr-cell.on{background:#0B1B2B}
+.qr-id{font-size:11px;color:var(--ink-3);letter-spacing:.08em;font-variant-numeric:tabular-nums}
+
+/* ===== 悬浮 AI ===== */
+.fab{
+  position:fixed;right:24px;bottom:24px;z-index:50;
+  width:54px;height:54px;border-radius:50%;background:var(--grad);
+  display:flex;align-items:center;justify-content:center;color:#fff;
+  box-shadow:0 16px 34px -12px rgba(15,169,143,.75);
+  transition:.2s;
+}
+.fab:hover{transform:translateY(-2px) scale(1.03)}
+.fab svg{width:24px;height:24px;stroke:#fff;fill:none;stroke-width:1.8}
+.ai-panel{
+  position:fixed;right:24px;bottom:90px;z-index:51;width:min(372px,calc(100vw - 32px));
+  border-radius:18px;overflow:hidden;border:1px solid var(--line-2);
+  background:var(--card);box-shadow:0 28px 64px -18px rgba(0,0,0,.4);
+  display:none;flex-direction:column;max-height:70vh;
+}
+.ai-panel.open{display:flex;animation:pop .22s ease both}
+.ai-head{display:flex;align-items:center;gap:10px;padding:13px 15px;border-bottom:1px solid var(--line);background:linear-gradient(90deg,rgba(15,169,143,.08),rgba(37,99,235,.06))}
+.ai-avatar{width:30px;height:30px;border-radius:9px;background:var(--grad);display:flex;align-items:center;justify-content:center;flex:none}
+.ai-avatar svg{width:16px;height:16px;stroke:#fff;fill:none;stroke-width:1.9}
+.ai-head-text{display:flex;flex-direction:column;gap:1px;flex:1}
+.ai-head-name{font-size:12.5px;font-weight:700}
+.ai-head-sub{font-size:10px;color:var(--ink-3)}
+.ai-log{flex:1;overflow:auto;padding:14px;display:flex;flex-direction:column;gap:10px;min-height:180px}
+.msg{max-width:88%;font-size:12.2px;line-height:1.65;padding:9px 12px;border-radius:12px}
+.msg.bot{align-self:flex-start;background:var(--teal-soft);color:var(--ink-2);border-bottom-left-radius:3px}
+.msg.me{align-self:flex-end;background:var(--blue-soft);color:var(--ink-2);border-bottom-right-radius:3px}
+.ai-chips{display:flex;flex-wrap:wrap;gap:6px;padding:0 14px 10px}
+.ai-chip{font-size:11px;padding:4px 9px;border-radius:100px;border:1px solid var(--line-2);color:var(--ink-2);background:var(--card)}
+.ai-chip:hover{border-color:var(--teal);color:var(--teal)}
+.ai-input-row{display:flex;gap:8px;padding:11px 13px;border-top:1px solid var(--line)}
+.ai-input{flex:1;padding:9px 12px;border-radius:10px;border:1px solid var(--line-2);background:var(--bg);font-size:12.5px;outline:none}
+.ai-input:focus{border-color:var(--teal)}
+.ai-send{width:36px;height:36px;border-radius:10px;background:var(--grad);display:flex;align-items:center;justify-content:center;flex:none}
+.ai-send svg{width:16px;height:16px;stroke:#fff;fill:none;stroke-width:2}
+
+/* ===== 提示 ===== */
+.toast{
+  position:fixed;left:50%;bottom:34px;transform:translateX(-50%) translateY(12px);
+  z-index:80;padding:11px 20px;border-radius:12px;font-size:12.5px;font-weight:500;
+  background:#0B1B2B;color:#fff;box-shadow:0 18px 40px -14px rgba(0,0,0,.5);
+  opacity:0;pointer-events:none;transition:.25s;max-width:88vw;
+}
+.toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+
+/* ===== 响应式 ===== */
+@media(max-width:1080px){
+  .hosp-grid{grid-template-columns:repeat(2,1fr)}
+  .quick-grid{grid-template-columns:repeat(2,1fr)}
+  .screen-grid-3{grid-template-columns:1fr 1fr}
+}
+@media(max-width:900px){
+  .hero-grid,.triage-grid,.referral-grid,.profile-grid,.chart-grid,.screen-grid{grid-template-columns:1fr}
+  .screen-kpi{grid-template-columns:1fr 1fr}
+  .match-grid{grid-template-columns:1fr}
+}
+@media(max-width:768px){
+  .topbar{padding:0 12px;height:58px;gap:8px;flex-wrap:wrap}
+  .brand-sub,.user-role,.ghost-btn{display:none}
+  .role-switch{order:3;width:100%;justify-content:space-between;margin-bottom:8px}
+  .topbar{height:auto;padding-top:9px;padding-bottom:9px}
+  .role-btn{flex:1;text-align:center;padding:7px 4px;font-size:12px}
+  .shell{padding:16px 13px 110px}
+  .page-title{font-size:20px}
+  .hero-body{flex-direction:column;align-items:flex-start;gap:14px}
+  .gauge-wrap{align-self:center}
+  .hosp-grid,.quick-grid,.form-row,.form-grid,.compare-grid,.kpi-strip,.screen-grid-3,.kpi-mini-grid{grid-template-columns:1fr}
+  .kpi-strip{grid-template-columns:1fr 1fr}
+  .fab{right:15px;bottom:15px;width:48px;height:48px}
+  .ai-panel{right:10px;bottom:74px}
+  .match-row{flex-direction:column;align-items:stretch;gap:11px}
+  .match-right{justify-content:space-between}
+  .task-row{flex-direction:column}
+  .task-actions{width:100%}
+  .task-actions .btn{flex:1}
+  .pool-table{font-size:11.5px}
+  .screen-kpi-value{font-size:26px}
+}
+@media(prefers-reduced-motion:reduce){
+  *{animation:none!important;transition:none!important}
+}
+</style>
+</head>
+<body>
+<header class="topbar">
+  <div class="brand">
+    <div class="logo-mark" aria-hidden="true">
+      <svg viewBox="0 0 24 24"><path d="M3 12h4l2.5-6 3 12L15 9l2 3h4"/></svg>
+    </div>
+    <div class="brand-text">
+      <span class="brand-name">智医共衡</span>
+      <span class="brand-sub">Regional Care Balance</span>
+    </div>
+  </div>
+  <div class="role-switch" id="roleSwitch"></div>
+  <div class="topbar-right">
+    <button class="ghost-btn" data-act="demo-script">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M4 5h11a3 3 0 0 1 3 3v11H7a3 3 0 0 1-3-3z"/><path d="M9 9h6M9 13h4"/></svg>
+      <span class="btn-text">演示脚本</span>
+    </button>
+    <button class="icon-btn" data-act="notify" aria-label="消息提醒">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M18 8a6 6 0 1 0-12 0c0 7-3 8-3 8h18s-3-1-3-8"/><path d="M13.7 21a2 2 0 0 1-3.4 0"/></svg>
+    </button>
+    <div class="user-chip">
+      <div class="avatar" id="userAvatar">王</div>
+      <div style="display:flex;flex-direction:column;line-height:1.2">
+        <span class="user-name" id="userName">王建国</span>
+        <span class="user-role" id="userRole">患者 · 城西街道</span>
+      </div>
+    </div>
+  </div>
+</header>
+
+<main class="shell" id="app"></main>
+
+<button class="fab" id="aiFab" data-act="ai-toggle" aria-label="AI 健康管家">
+  <svg viewBox="0 0 24 24"><path d="M12 3v3M12 18v3M3 12h3M18 12h3"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.6" fill="#fff" stroke="none"/></svg>
+</button>
+
+<div class="ai-panel" id="aiPanel">
+  <div class="ai-head">
+    <div class="ai-avatar"><svg viewBox="0 0 24 24"><path d="M12 3v3M12 18v3M3 12h3M18 12h3"/><circle cx="12" cy="12" r="5"/></svg></div>
+    <div class="ai-head-text">
+      <span class="ai-head-name">AI 健康管家</span>
+      <span class="ai-head-sub">规则匹配演示 · 不构成诊断</span>
+    </div>
+    <button class="icon-btn" data-act="ai-close" aria-label="关闭">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 6l12 12M18 6L6 18"/></svg>
+    </button>
+  </div>
+  <div class="ai-log" id="aiLog"></div>
+  <div class="ai-chips">
+    <button class="ai-chip" data-act="ai-ask">发烧咳嗽去哪看？</button>
+    <button class="ai-chip" data-act="ai-ask">附近哪家社区空闲？</button>
+    <button class="ai-chip" data-act="ai-ask">社区和三甲报销差多少？</button>
+  </div>
+  <div class="ai-input-row">
+    <input class="ai-input" id="aiInput" placeholder="描述症状或问资源情况…">
+    <button class="ai-send" data-act="ai-send" aria-label="发送">
+      <svg viewBox="0 0 24 24"><path d="M4 12l16-8-6 16-2.5-6.5z"/></svg>
+    </button>
+  </div>
+</div>
+
+<div id="modalRoot"></div>
+<div class="toast" id="toast"></div>
+
+<script>
+/* =========================================================
+   智医共衡 · 单机演示原型
+   全部为模拟数据；AI 导诊为规则引擎，不调用任何模型
+   ========================================================= */
+
+const HOSPITALS = [
+  {id:'h1',name:'城西社区卫生服务中心',level:'社区',distance:0.8,queue:3,slots:12,reimb:85,crowd:28,wait:8,referral:true,
+   depts:['全科医学','慢病门诊','儿科','中医科'],tags:['轻症首选','号源充足'],
+   intro:'辖区居民首诊与慢病随访主阵地，与市第一人民医院建有双向转诊绿色通道。'},
+  {id:'h2',name:'东湖社区卫生服务中心',level:'社区',distance:1.6,queue:5,slots:8,reimb:85,crowd:35,wait:10,referral:true,
+   depts:['全科医学','慢病门诊','康复医学科'],tags:['轻症首选','慢病随访'],
+   intro:'慢病一体化门诊，配备血压血糖自助监测与家庭医生签约服务。'},
+  {id:'h3',name:'滨江社区卫生服务中心',level:'社区',distance:2.4,queue:2,slots:15,reimb:82,crowd:22,wait:6,referral:true,
+   depts:['全科医学','儿科','口腔科'],tags:['号源充足','儿童友好'],
+   intro:'儿童保健与常见儿科轻症处置能力较强，候诊压力最小。'},
+  {id:'h4',name:'市第二人民医院',level:'二级',distance:3.1,queue:14,slots:6,reimb:70,crowd:58,wait:22,referral:true,
+   depts:['内科','外科','儿科','骨科'],tags:['承接上转','检查齐全'],
+   intro:'区域二级综合医院，承担基层上转的常见病与术后康复病例。'},
+  {id:'h5',name:'区中医院',level:'二级',distance:4.2,queue:18,slots:4,reimb:68,crowd:65,wait:25,referral:true,
+   depts:['中医内科','针灸推拿','康复医学科'],tags:['康复下转','中医特色'],
+   intro:'康复与中医特色专科，接收上级医院下转的康复期患者。'},
+  {id:'h6',name:'市第一人民医院',level:'三甲',distance:5.6,queue:52,slots:2,reimb:55,crowd:88,wait:45,referral:true,
+   depts:['心血管内科','呼吸内科','急诊科','神经内科'],tags:['转诊绿色通道','急危重症'],
+   intro:'区域三甲综合医院，胸痛中心与卒中中心 24 小时开放，对上转患者预留号源。'},
+  {id:'h7',name:'省人民医院',level:'三甲',distance:8.9,queue:41,slots:3,reimb:52,crowd:82,wait:38,referral:true,
+   depts:['心血管内科','消化内科','内分泌科'],tags:['疑难专科','专家门诊'],
+   intro:'省级三甲，承接疑难重症与会诊，专家号源紧张。'},
+  {id:'h8',name:'市妇幼保健院',level:'专科',distance:6.2,queue:26,slots:5,reimb:60,crowd:72,wait:30,referral:false,
+   depts:['儿科','妇产科','儿童保健科'],tags:['妇儿专科'],
+   intro:'妇儿专科机构，儿童腹泻、发热等专科处置能力强。'}
+];
+
+const REGION_PROFILE = {
+  '城西片区':{index:78.5,first:65,divert:32,waitNow:18,waitBefore:45,baseIdle:62,crowd:87},
+  '东湖片区':{index:71.2,first:58,divert:26,waitNow:24,waitBefore:47,baseIdle:54,crowd:91},
+  '滨江片区':{index:83.6,first:71,divert:38,waitNow:14,waitBefore:43,baseIdle:69,crowd:79}
+};
+
+const STAGES = ['已提交','基层审核','上级接收','号源预留','完成转诊','下转随访'];
+
+const TRIAGE_QUESTIONS = {
+  cardiac:[
+    {q:'胸闷/胸痛时，是否伴随出汗、左肩或后背放射痛、呼吸困难？',opts:['有且明显','有一点','没有']},
+    {q:'这次不适持续多久了？',opts:['几分钟内可缓解','超过 20 分钟','断断续续一整天']}
+  ],
+  resp:[
+    {q:'目前体温大概多少？',opts:['38℃ 以下','38–39℃','39℃ 以上']},
+    {q:'有没有气促、喘不上气或呼吸费力？',opts:['没有','活动后有点','静息也明显']}
+  ],
+  gi:[
+    {q:'腹泻一天大概几次？',opts:['1–3 次','4–6 次','7 次以上']},
+    {q:'有没有呕吐、血便或明显脱水（口干、尿少）？',opts:['都没有','有呕吐','有血便/尿少']}
+  ],
+  chronic:[
+    {q:'最近一次自测血压/血糖是多少？',opts:['基本正常','偏高但稳定','明显超标']},
+    {q:'近期是否规律服药、有没有头晕心慌？',opts:['规律服药，无不适','偶有漏服','已停药或有明显不适']}
+  ],
+  child:[
+    {q:'孩子精神状态怎么样？',opts:['正常玩耍','有点蔫','嗜睡/叫不醒']},
+    {q:'能否正常喝水、有无尿量明显减少？',opts:['能喝，尿量正常','喝得少','拒水/半天无尿']}
+  ],
+  general:[
+    {q:'不适持续多久了？',opts:['1 天内','2–3 天','超过 3 天']},
+    {q:'有没有发热、明显疼痛或活动受限？',opts:['都没有','轻度','明显']}
+  ]
+};
+
+const HIGH_RISK = /胸痛|胸闷.*(大汗|出汗|放射|呼吸困难)|呼吸困难|喘不上气|意识|昏迷|晕厥|大出血|抽搐|言语不清|口角歪斜|剧烈头痛|持续半小时|半小时以上|超过20分钟|超过 20 分钟/;
+const CHRONIC = /高血压|糖尿病|复诊|随访|配药|慢病/;
+
+const S = {
+  role:'patient',
+  view:'dashboard',
+  region:'城西片区',
+  tab:'pending',
+  triage:{stage:'input',symptom:'',age:'',duration:'',chronic:false,questions:[],qi:0,answers:[],result:null},
+  appointments:[],
+  referrals:[
+    {id:'R20261215001',patient:'王建国',age:58,sex:'男',from:'城西社区卫生服务中心',to:'市第一人民医院',dept:'心血管内科',urgency:'紧急',status:0,
+     complaint:'胸闷伴血压升高 30 分钟',triage:'高危',note:'心电图提示 ST 段改变，需紧急评估'},
+    {id:'R20261214007',patient:'李秀兰',age:64,sex:'女',from:'东湖社区卫生服务中心',to:'区中医院',dept:'康复医学科',urgency:'常规',status:2,
+     complaint:'脑卒中术后 3 周，需系统康复训练',triage:'中危',note:'已预留康复床位'},
+    {id:'R20261213012',patient:'张小雨',age:6,sex:'女',from:'滨江社区卫生服务中心',to:'市妇幼保健院',dept:'儿科',urgency:'常规',status:4,
+     complaint:'反复腹泻 5 天，轻度脱水',triage:'低危',note:'已完成转诊，进入随访'}
+  ],
+  triageHistory:[
+    {time:'12-14 09:20',sym:'轻微咳嗽、低热 37.6℃',risk:'低危',level:'社区首诊',dept:'全科医学'},
+    {time:'11-28 16:40',sym:'高血压复诊取药',risk:'低危',level:'社区慢病门诊',dept:'慢病门诊'}
+  ],
+  aiLog:[{who:'bot',text:'您好，我可以帮您判断该去哪一级机构就诊，或查询附近号源与报销情况。本原型为规则匹配演示，不构成医疗诊断。'}]
+};
+
+/* ===== 工具函数 ===== */
+function h(s){return String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');}
+function levelClass(lv){return lv==='三甲'?'l3':lv==='二级'?'l2':lv==='专科'?'spec':'';}
+function riskMeta(r){
+  if(r==='高危')return {cls:'high',color:'#DC3B41'};
+  if(r==='中危')return {cls:'mid',color:'#C9821B'};
+  return {cls:'low',color:'#0FA98F'};
+}
+function money(n){return '¥'+Number(n).toLocaleString('zh-CN');}
+function toast(msg){
+  const t=document.getElementById('toast');
+  t.textContent=msg;t.classList.add('show');
+  clearTimeout(window.__toastTimer);
+  window.__toastTimer=setTimeout(()=>t.classList.remove('show'),2400);
+}
+
+/* ===== 图标 ===== */
+const ICON = {
+  ai:'<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 3v3M12 18v3M3 12h3M18 12h3"/><circle cx="12" cy="12" r="5"/></svg>',
+  hospital:'<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 21V8l8-4 8 4v13"/><path d="M9 21v-6h6v6"/><path d="M12 10v3M10.5 11.5h3"/></svg>',
+  pin:'<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 21s7-5.4 7-11a7 7 0 1 0-14 0c0 5.6 7 11 7 11z"/><circle cx="12" cy="10" r="2.6"/></svg>',
+  clock:'<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/></svg>',
+  shield:'<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 3l7 3v6c0 4.6-3 7.9-7 9-4-1.1-7-4.4-7-9V6z"/><path d="M9 12l2 2 4-4"/></svg>',
+  chart:'<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 19h16"/><path d="M7 16v-4M12 16V7M17 16v-7"/></svg>',
+  swap:'<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 9h13l-3-3M20 15H7l3 3"/></svg>',
+  file:'<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M9 13h6M9 17h4"/></svg>',
+  user:'<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="8" r="3.6"/><path d="M5 20a7 7 0 0 1 14 0"/></svg>',
+  steth:'<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M5 4v6a4 4 0 0 0 8 0V4"/><path d="M9 14v3a5 5 0 0 0 10 0v-2"/><circle cx="19" cy="12" r="2"/></svg>',
+  heart:'<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 12h3.5l2-5 3 10 2.5-5H21"/></svg>',
+  arrow:'<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M5 12h13M13 6l6 6-6 6"/></svg>',
+  check:'<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12.5l4.5 4.5L19 7"/></svg>',
+  bell:'<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M18 8a6 6 0 1 0-12 0c0 7-3 8-3 8h18s-3-1-3-8"/></svg>'
+};
+
+/* ===== 图表：折线 ===== */
+function lineChart(values,opt){
+  opt=opt||{};
+  const w=opt.w||560,hgt=opt.h||150,padL=opt.padL===undefined?34:opt.padL,padR=12,padT=16,padB=24;
+  const color=opt.color||'#0FA98F', color2=opt.color2||'#2563EB';
+  const fill=opt.fill!==false;
+  const themeDark=document.body.classList.contains('theme-dark');
+  const grid=themeDark?'rgba(255,255,255,.10)':'rgba(11,27,43,.08)';
+  const txt=themeDark?'#71899E':'#7D91A5';
+  const labels=opt.labels||[];
+  const min=opt.min!==undefined?opt.min:Math.min.apply(null,values);
+  const max=opt.max!==undefined?opt.max:Math.max.apply(null,values);
+  const span=(max-min)||1;
+  const lo=min-span*0.18, hi=max+span*0.18;
+  const px=i=>padL+(w-padL-padR)*(values.length===1?0.5:i/(values.length-1));
+  const py=v=>padT+(hgt-padT-padB)*(1-(v-lo)/(hi-lo));
+  let d='',d2='';
+  values.forEach((v,i)=>{d+=(i?'L':'M')+px(i).toFixed(1)+' '+py(v).toFixed(1);});
+  const area=d+'L'+px(values.length-1).toFixed(1)+' '+(hgt-padB)+'L'+padL+' '+(hgt-padB)+'Z';
+  let gridLines='';
+  for(let i=0;i<4;i++){
+    const y=padT+(hgt-padT-padB)*i/3;
+    gridLines+='<line x1="'+padL+'" y1="'+y.toFixed(1)+'" x2="'+(w-padR)+'" y2="'+y.toFixed(1)+'" stroke="'+grid+'" stroke-width="1"/>';
+  }
+  let xlabels='';
+  labels.forEach((l,i)=>{
+    if(labels.length>7 && i%Math.ceil(labels.length/6)!==0 && i!==labels.length-1)return;
+    xlabels+='<text x="'+px(i).toFixed(1)+'" y="'+(hgt-6)+'" text-anchor="middle" font-size="9.5" fill="'+txt+'">'+h(l)+'</text>';
+  });
+  let dots='';
+  values.forEach((v,i)=>{
+    dots+='<circle cx="'+px(i).toFixed(1)+'" cy="'+py(v).toFixed(1)+'" r="2.6" fill="'+color+'" opacity="'+(i===values.length-1?1:.65)+'"/>';
+  });
+  const gid='lg'+Math.random().toString(36).slice(2,7);
+  return '<svg class="chart-svg" viewBox="0 0 '+w+' '+hgt+'" preserveAspectRatio="none" role="img">'+
+    '<defs><linearGradient id="'+gid+'" x1="0" y1="0" x2="0" y2="1">'+
+    '<stop offset="0%" stop-color="'+color+'" stop-opacity="'+(themeDark?.34:.22)+'"/>'+
+    '<stop offset="100%" stop-color="'+color+'" stop-opacity="0"/>'+
+    '</linearGradient></defs>'+
+    gridLines+
+    (fill?'<path d="'+area+'" fill="url(#'+gid+')"/>':'')+
+    '<path d="'+d+'" fill="none" stroke="'+color+'" stroke-width="2.1" stroke-linejoin="round" stroke-linecap="round"/>'+
+    dots+xlabels+
+    '</svg>';
+}
+
+/* ===== 图表：环形 ===== */
+function donut(value,opt){
+  opt=opt||{};
+  const size=opt.size||168,stroke=opt.stroke||13;
+  const r=(size-stroke)/2-2;
+  const c=2*Math.PI*r;
+  const off=c*(1-Math.max(0,Math.min(100,value))/100);
+  const color=opt.color||'#16C2A3';
+  const track=opt.track||'rgba(255,255,255,.16)';
+  const gid='dg'+Math.random().toString(36).slice(2,7);
+  return '<svg viewBox="0 0 '+size+' '+size+'" width="'+size+'" height="'+size+'">'+
+    '<defs><linearGradient id="'+gid+'" x1="0" y1="0" x2="1" y2="1">'+
+    '<stop offset="0%" stop-color="'+color+'"/><stop offset="100%" stop-color="'+(opt.color2||'#5BC8FF')+'"/>'+
+    '</linearGradient></defs>'+
+    '<circle cx="'+size/2+'" cy="'+size/2+'" r="'+r+'" fill="none" stroke="'+track+'" stroke-width="'+stroke+'"/>'+
+    '<circle cx="'+size/2+'" cy="'+size/2+'" r="'+r+'" fill="none" stroke="url(#'+gid+')" stroke-width="'+stroke+'"'+
+    ' stroke-dasharray="'+c.toFixed(1)+'" stroke-dashoffset="'+off.toFixed(1)+'" stroke-linecap="round"'+
+    ' transform="rotate(-90 '+size/2+' '+size/2+')" style="transition:stroke-dashoffset .9s cubic-bezier(.2,.7,.3,1)"/>'+
+    '</svg>';
+}
+
+/* ===== 顶栏角色 ===== */
+const ROLE_NAV = {
+  patient:[['dashboard','首页'],['triage','AI 导诊'],['match','资源与预约'],['referral','转诊协同'],['profile','我的']],
+  doctor:[['workbench','医生工作台'],['referral','转诊协同'],['dashboard','区域概览']],
+  region:[['dashboard','共衡大屏'],['analysis','成效分析']]
+};
+const ROLE_USER = {
+  patient:{name:'王建国',role:'患者 · 城西街道',avatar:'王'},
+  doctor:{name:'陈建国',role:'全科医师 · 城西社区',avatar:'陈'},
+  region:{name:'张主任',role:'区域卫健管理',avatar:'张'}
+};
+
+function renderRoleSwitch(){
+  const el=document.getElementById('roleSwitch');
+  const items=[['patient','患者端'],['doctor','基层医生端'],['region','区域共衡大屏']];
+  el.innerHTML=items.map(function(it){
+    return '<button class="role-btn'+(S.role===it[0]?' active':'')+'" data-act="role" data-role="'+it[0]+'"><span>'+it[1]+'</span></button>';
+  }).join('');
+}
+function renderTopUser(){
+  const u=ROLE_USER[S.role];
+  document.getElementById('userName').textContent=u.name;
+  document.getElementById('userRole').textContent=u.role;
+  document.getElementById('userAvatar').textContent=u.avatar;
+}
+
+/* ===== 视图：驾驶舱 ===== */
+function viewDashboard(){
+  const p=REGION_PROFILE[S.region];
+  const big=(S.role==='region');
+  if(big)return viewBigScreen(p);
+
+  const nearby=HOSPITALS.slice(0,6);
+  return ''+
+  '<div class="view">'+
+    '<div class="page-head">'+
+      '<div>'+
+        '<div class="eyebrow">Regional Care Dashboard</div>'+
+        '<h1 class="page-title">区域医疗共衡驾驶舱</h1>'+
+        '<div class="page-sub">'+h(S.region)+' · 资源分布、号源余量与转诊闭环一屏掌握（模拟数据）</div>'+
+      '</div>'+
+      '<button class="btn btn-outline" data-act="go" data-view="analysis"><span>查看成效分析</span>'+ICON.chart+'</button>'+
+    '</div>'+
+
+    '<div class="hero-grid">'+
+      '<div class="hero-card">'+
+        '<div class="hero-top">'+
+          '<div><div class="hero-label">Medical Balance Index</div><div class="hero-title">区域医疗共衡指数</div></div>'+
+          '<div class="region-select">'+ICON.pin+
+            '<select id="regionSel" data-act="region-change">'+
+              Object.keys(REGION_PROFILE).map(function(k){return '<option'+(k===S.region?' selected':'')+'>'+h(k)+'</option>';}).join('')+
+            '</select>'+
+          '</div>'+
+        '</div>'+
+        '<div class="hero-body">'+
+          '<div class="gauge-wrap">'+donut(p.index,{size:168,stroke:13})+
+            '<div class="gauge-center">'+
+              '<span class="gauge-num">'+p.index.toFixed(1)+'</span>'+
+              '<span class="gauge-unit">综合得分 / 100</span>'+
+              '<span class="gauge-tag">较上月 +4.2</span>'+
+            '</div>'+
+          '</div>'+
+          '<div class="hero-metrics">'+
+            metricRow('基层号源空闲率',p.baseIdle+'%',p.baseIdle)+
+            metricRow('三甲机构拥挤度',p.crowd+'%',p.crowd,'warn')+
+            metricRow('平均候诊时长',p.waitNow+' 分钟',Math.round(100-p.waitNow/p.waitBefore*100))+
+            metricRow('基层首诊率',p.first+'%',p.first)+
+          '</div>'+
+        '</div>'+
+        '<div class="hero-foot"><span class="pulse-dot"></span><span>当前基层号源充足，轻症建议社区首诊；三甲压力集中在心血管与呼吸专科。</span></div>'+
+      '</div>'+
+
+      '<div class="side-stack">'+
+        '<div class="kpi-mini-grid">'+
+          '<div class="kpi-mini"><span class="kpi-mini-label">三甲轻症分流率</span><span class="kpi-mini-value">'+p.divert+'%</span><span class="kpi-mini-note">较调度前提升 11pt</span></div>'+
+          '<div class="kpi-mini"><span class="kpi-mini-label">平均候诊</span><span class="kpi-mini-value">'+p.waitNow+'<span style="font-size:12px;color:var(--ink-3)"> 分钟</span></span><span class="kpi-mini-note" style="color:var(--ok)">↓ 原 '+p.waitBefore+' 分钟</span></div>'+
+        '</div>'+
+        '<div class="card trend-card">'+
+          '<div class="card-head"><span class="card-title">'+ICON.chart+'<span>基层首诊率趋势</span></span><span class="delta">↑ 近 6 月持续走高</span></div>'+
+          lineChart([54,56,58,59,62,p.first],{h:128,labels:['7月','8月','9月','10月','11月','12月'],min:48,max:74})+
+        '</div>'+
+      '</div>'+
+    '</div>'+
+
+    '<div class="quick-grid">'+
+      quickItem('triage','AI 智能导诊','描述症状，判断该去哪一级',ICON.ai,'')+
+      quickItem('referral','一键转诊','生成标准转诊摘要单',ICON.swap,'blue')+
+      quickItem('match','附近空闲机构','按距离与号源智能排序',ICON.pin,'blue')+
+      quickItem('profile','慢病随访','血压血糖记录与提醒',ICON.heart,'')+
+    '</div>'+
+
+    '<div class="section-head">'+
+      '<div class="section-title"><span class="dot"></span><span>附近机构与号源</span></div>'+
+      '<span class="section-hint">按 AI 推荐排序 · 共 8 家（显示 6 家）</span>'+
+    '</div>'+
+    '<div class="hosp-grid">'+nearby.map(hospCard).join('')+'</div>'+
+
+    '<div class="policy-bar">'+
+      '<span class="policy-label">分级诊疗</span>'+
+      '<div class="policy-items">'+
+        '<span class="policy-item">'+ICON.check+'<span>小病在社区</span></span>'+
+        '<span class="policy-item">'+ICON.check+'<span>大病早转诊</span></span>'+
+        '<span class="policy-item">'+ICON.check+'<span>康复回基层</span></span>'+
+      '</div>'+
+      '<span style="margin-left:auto;font-size:11px;color:var(--ink-3)">全部数据为演示模拟值</span>'+
+    '</div>'+
+  '</div>';
+}
+
+function metricRow(name,val,pct,kind){
+  return '<div class="metric-row">'+
+    '<div class="metric-head"><span class="metric-name">'+h(name)+'</span><span class="metric-val">'+h(val)+'</span></div>'+
+    '<div class="metric-bar"><div class="metric-fill" style="width:'+Math.max(4,Math.min(100,pct))+'%'+(kind==='warn'?';background:linear-gradient(90deg,#F5A524,#DC3B41)':'')+'"></div></div>'+
+  '</div>';
+}
+function quickItem(view,title,desc,icon,cls){
+  return '<button class="quick-item" data-act="go" data-view="'+view+'">'+
+    '<span class="quick-icon '+(cls||'')+'">'+icon+'</span>'+
+    '<span class="quick-text"><span class="quick-title">'+h(title)+'</span><span class="quick-desc">'+h(desc)+'</span></span>'+
+  '</button>';
+}
+function hospCard(x){
+  const tagTxt=x.tags.map(function(t){return '<span class="tag">'+h(t)+'</span>';}).join('');
+  const qCls=x.wait>=30?'warn':(x.wait<=10?'ok':'');
+  return '<div class="card hoverable hosp-card">'+
+    '<div class="hosp-top">'+
+      '<div class="hosp-name-wrap">'+
+        '<div class="hosp-badge '+levelClass(x.level)+'">'+h(x.level)+'</div>'+
+        '<div style="min-width:0"><div class="hosp-name">'+h(x.name)+'</div><div class="hosp-meta">'+h(x.distance.toFixed(1))+' km · '+h(x.depts.slice(0,2).join(' / '))+'</div></div>'+
+      '</div>'+
+    '</div>'+
+    '<div class="hosp-tags">'+tagTxt+'</div>'+
+    '<div class="hosp-stats">'+
+      '<div class="stat-cell"><span class="stat-label">候诊</span><span class="stat-value '+qCls+'">'+x.wait+'<span style="font-size:10px;font-weight:500"> 分</span></span></div>'+
+      '<div class="stat-cell"><span class="stat-label">排队</span><span class="stat-value">'+x.queue+'<span style="font-size:10px;font-weight:500"> 人</span></span></div>'+
+      '<div class="stat-cell"><span class="stat-label">报销</span><span class="stat-value ok">'+x.reimb+'<span style="font-size:10px;font-weight:500">%</span></span></div>'+
+    '</div>'+
+    '<div class="hosp-actions">'+
+      '<button class="btn btn-outline btn-sm" data-act="detail" data-id="'+x.id+'">详情</button>'+
+      '<button class="btn btn-primary btn-sm" data-act="book" data-id="'+x.id+'">预约</button>'+
+    '</div>'+
+  '</div>';
+}
+
+/* ===== 视图：大屏 ===== */
+function viewBigScreen(p){
+  const firstTrend=[54,56,58,59,62,p.first];
+  const waitTrend=[45,42,36,29,22,p.waitNow];
+  return ''+
+  '<div class="view">'+
+    '<div class="screen-head">'+
+      '<div class="screen-title">'+
+        '<div class="eyebrow">Regional Health Command Center</div>'+
+        '<h1>区域医疗共衡 · 实时监测大屏</h1>'+
+        '<span style="font-size:12px;color:var(--ink-3)">'+h(S.region)+' · 调度后第 6 周 · 演示模拟数据</span>'+
+      '</div>'+
+      '<div class="screen-clock">'+ICON.clock+'<span>数据刷新 2026-12-15 14:20</span><span class="badge teal">运行正常</span></div>'+
+    '</div>'+
+
+    '<div class="screen-kpi">'+
+      screenKpi('医疗共衡指数',p.index.toFixed(1),'分','+4.2 环比')+
+      screenKpi('基层首诊率',p.first,'%','目标 65% 已达成')+
+      screenKpi('三甲轻症分流率',p.divert,'%','+11pt 调度后')+
+      screenKpi('平均候诊时长',p.waitNow,'分钟','由 '+p.waitBefore+' 分钟下降')+
+    '</div>'+
+
+    '<div class="screen-grid">'+
+      '<div class="card">'+
+        '<div class="card-head"><span class="card-title">'+ICON.heart+'<span>基层首诊率趋势</span></span><span class="card-note">近 6 个月</span></div>'+
+        lineChart(firstTrend,{h:170,labels:['7月','8月','9月','10月','11月','12月'],min:48,max:76,color:'#38E1C4'})+
+        '<div class="legend-row"><span class="legend-item"><span class="legend-swatch" style="background:#38E1C4"></span><span>基层首诊率（%）</span></span><span class="legend-item" style="margin-left:auto"><span class="delta" style="color:#38E1C4">→ 65%</span></span></div>'+
+      '</div>'+
+      '<div class="card">'+
+        '<div class="card-head"><span class="card-title">'+ICON.clock+'<span>候诊时长压缩</span></span><span class="badge teal">↓ 60%</span></div>'+
+        lineChart(waitTrend,{h:170,labels:['7月','8月','9月','10月','11月','12月'],min:10,max:50,color:'#5BC8FF'})+
+        '<div class="legend-row"><span class="legend-item"><span class="legend-swatch" style="background:#5BC8FF"></span><span>平均候诊（分钟）</span></span><span class="legend-item" style="margin-left:auto"><span style="font-size:11px;color:var(--ink-3)">45 → '+p.waitNow+' 分钟</span></span></div>'+
+      '</div>'+
+    '</div>'+
+
+    '<div class="screen-grid-3">'+
+      '<div class="card">'+
+        '<div class="card-head"><span class="card-title"><span>机构负荷矩阵</span></span><span class="card-note">拥挤度</span></div>'+
+        HOSPITALS.slice(0,6).map(function(x){
+          const cls=x.crowd>=80?'warn':'';
+          return '<div style="display:flex;align-items:center;justify-content:space-between;gap:10px;padding:7px 0;border-bottom:1px solid var(--line)">'+
+            '<span style="font-size:11.5px;color:var(--ink-2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:150px">'+h(x.name)+'</span>'+
+            '<span style="display:flex;align-items:center;gap:8px;flex:none"><span class="mini-track"><span class="fill '+cls+'" style="width:'+x.crowd+'%;display:block"></span></span><span style="font-size:11px;font-variant-numeric:tabular-nums;color:var(--ink-3)">'+x.crowd+'%</span></span>'+
+          '</div>';
+        }).join('')+
+      '</div>'+
+      '<div class="card">'+
+        '<div class="card-head"><span class="card-title"><span>转诊闭环效率</span></span><span class="card-note">本月</span></div>'+
+        '<div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:4px">'+
+          bigStat('上转完成',86,'例')+bigStat('下转随访',42,'例')+bigStat('平均响应',14,'分钟')+bigStat('退回补充',3,'例')+
+        '</div>'+
+        '<div style="margin-top:14px;padding:11px;border-radius:11px;background:rgba(56,225,196,.10);font-size:11px;color:var(--ink-3);line-height:1.7">闭环链路：提交 → 基层审核 → 上级接收 → 号源预留 → 完成 → 下转随访，全流程可追溯。</div>'+
+      '</div>'+
+      '<div class="card">'+
+        '<div class="card-head"><span class="card-title"><span>资源调度建议</span></span><span class="badge blue">规则生成</span></div>'+
+        ['心血管专科号源向社区回流 10 个','市一院呼吸内科增设下午门诊','区中医院承接术后康复 12 例','滨江社区儿科号源可再承接 8 例'].map(function(t,i){
+          return '<div style="display:flex;gap:9px;padding:9px 0;border-bottom:1px solid var(--line);align-items:flex-start">'+
+            '<span style="width:18px;height:18px;border-radius:6px;background:rgba(91,200,255,.16);color:#5BC8FF;font-size:10px;display:flex;align-items:center;justify-content:center;flex:none;margin-top:1px">'+(i+1)+'</span>'+
+            '<span style="font-size:11.5px;color:var(--ink-2);line-height:1.6">'+h(t)+'</span></div>';
+        }).join('')+
+      '</div>'+
+    '</div>'+
+
+    '<div class="screen-foot"><span>全部为课堂演示模拟数据 · 不构成真实医疗决策依据</span><span>智医共衡 · 区域医疗协同平台原型</span></div>'+
+  '</div>';
+}
+function screenKpi(label,val,unit,note){
+  return '<div class="screen-kpi-item">'+
+    '<span class="screen-kpi-label">'+h(label)+'</span>'+
+    '<span class="screen-kpi-value">'+h(val)+'<span class="screen-kpi-unit">'+h(unit)+'</span></span>'+
+    '<span style="font-size:10.5px;color:var(--ink-3)">'+h(note)+'</span>'+
+  '</div>';
+}
+function bigStat(label,val,unit){
+  return '<div style="display:flex;flex-direction:column;gap:2px"><span style="font-size:10.5px;color:var(--ink-3)">'+h(label)+'</span><span style="font-size:22px;font-weight:720;font-variant-numeric:tabular-nums;line-height:1.15">'+val+'<span style="font-size:10px;color:var(--ink-3);font-weight:500"> '+h(unit)+'</span></span></div>';
+}
+
+/* ===== 视图：AI 导诊 ===== */
+function viewTriage(){
+  const t=S.triage;
+  return ''+
+  '<div class="view">'+
+    '<div class="page-head"><div>'+
+      '<div class="eyebrow">Explainable AI Triage</div>'+
+      '<h1 class="page-title">AI 智能导诊</h1>'+
+      '<div class="page-sub">多轮追问 → 风险分级 → 推荐就诊层级，并说明"为什么推荐这里"</div>'+
+    '</div><span class="badge teal">规则引擎 · 不调用模型</span></div>'+
+
+    '<div class="triage-grid">'+
+      '<div class="card input-card">'+
+        (t.stage==='input'?triageInput(t):(t.stage==='ask'?triageAsk(t):triageResultCard(t))) +
+      '</div>'+
+      '<div id="triageSide">'+triageSide(t)+'</div>'+
+    '</div>'+
+  '</div>';
+}
+
+function triageInput(t){
+  const tags=['发热','咳嗽','胸闷','高血压复诊','糖尿病随访','儿童腹泻','头晕','腹痛'];
+  return ''+
+  '<div class="field-label"><span>描述您的主要不适</span><span class="opt">支持连续追问</span></div>'+
+  '<textarea class="sym-input" id="symInput" placeholder="例如：胸闷、有高血压史，已经持续半小时…">'+h(t.symptom)+'</textarea>'+
+  '<div class="chip-wrap" id="symChips">'+
+    tags.map(function(x){return '<button class="chip'+((t.symptom.indexOf(x)>-1)?' on':'')+'" data-act="sym-tag" data-tag="'+h(x)+'"><span>'+h(x)+'</span></button>';}).join('')+
+  '</div>'+
+  '<div class="form-row">'+
+    '<div class="mini-field"><span>年龄</span><input class="mini-input" id="ageInput" inputmode="numeric" placeholder="如 58" value="'+h(t.age)+'"></div>'+
+    '<div class="mini-field"><span>持续时间</span><input class="mini-input" id="durInput" placeholder="如 半小时 / 3 天" value="'+h(t.duration)+'"></div>'+
+  '</div>'+
+  '<div class="check-row"><input type="checkbox" id="chronicChk"'+(t.chronic?' checked':'')+'><label for="chronicChk">有高血压 / 糖尿病等慢性病史</label></div>'+
+  '<div style="display:flex;gap:9px;margin-top:16px">'+
+    '<button class="btn btn-primary" data-act="triage-start" style="flex:1"><span>开始智能导诊</span>'+ICON.arrow+'</button>'+
+    '<button class="btn btn-outline" data-act="triage-reset"><span>重置</span></button>'+
+  '</div>'+
+  '<div class="disclaimer">'+ICON.shield+'<span>本原型仅提供就医路径建议与资源导航，<b>不构成医疗诊断</b>，不能替代医生面诊。出现意识障碍、呼吸困难、大出血等情况请立即拨打 120。</span></div>';
+}
+
+function triageAsk(t){
+  const q=t.questions[t.qi];
+  return ''+
+  '<div class="q-progress">'+
+    t.questions.map(function(_,i){return '<div class="q-dot'+(i<t.qi?' done':'')+'"></div>';}).join('')+
+  '</div>'+
+  '<div class="q-card">'+
+    '<div class="q-index">追问 '+(t.qi+1)+' / '+t.questions.length+'</div>'+
+    '<div class="q-text">'+h(q.q)+'</div>'+
+    '<div class="q-opts">'+q.opts.map(function(o){return '<button class="q-opt" data-act="triage-answer" data-opt="'+h(o)+'">'+h(o)+'</button>';}).join('')+'</div>'+
+  '</div>'+
+  '<div style="margin-top:14px;padding:12px 13px;border-radius:11px;background:var(--teal-soft);font-size:11.5px;color:var(--ink-2);line-height:1.7">'+
+    '<b>为什么要追问？</b> 主诉信息不足以判断风险等级，补齐关键症状后系统才能给出对应层级，避免把急症导向基层、也避免把轻症挤进三甲。'+
+  '</div>'+
+  '<div style="margin-top:12px"><button class="btn btn-outline" data-act="triage-reset"><span>重新描述症状</span></button></div>';
+}
+
+function triageResultCard(t){
+  const r=t.result, meta=riskMeta(r.risk);
+  return ''+
+  '<div class="result-card" style="padding:0">'+
+    '<div class="risk-head">'+
+      '<div class="risk-badge '+meta.cls+'">'+h(r.risk)+'</div>'+
+      '<div><div class="risk-title">建议前往：'+h(r.level)+'</div><div class="risk-sub">推荐科室 '+h(r.dept)+' · 依据：'+h(r.basis)+'</div></div>'+
+    '</div>'+
+    (r.alert?'<div class="disclaimer" style="background:var(--danger-soft);color:var(--danger);margin-top:0">'+ICON.bell+'<span>'+h(r.alert)+'</span></div>':'')+
+    '<div class="compare-grid">'+compareCard('社区',r,'community')+compareCard('三甲',r,'tertiary')+'</div>'+
+    '<div style="font-size:11.5px;color:var(--ink-3);line-height:1.7">'+h(r.reason)+'</div>'+
+    '<div class="result-actions">'+
+      '<button class="btn btn-primary" data-act="triage-to-match"><span>匹配附近空闲机构</span>'+ICON.arrow+'</button>'+
+      '<button class="btn btn-outline" data-act="triage-to-referral"><span>直接发起转诊</span></button>'+
+      '<button class="btn btn-outline" data-act="triage-save"><span>保存本次记录</span></button>'+
+      '<button class="btn btn-outline" data-act="triage-reset"><span>重新导诊</span></button>'+
+    '</div>'+
+    '<div class="disclaimer" style="margin-top:0">'+ICON.shield+'<span>以上为就医路径建议，<b>不构成诊断</b>；实际就诊以医生判断为准。</span></div>'+
+  '</div>';
+}
+
+function compareCard(name,r,kind){
+  const isRec=(kind==='community'&&r.level.indexOf('社区')>-1)||(kind==='tertiary'&&(r.level.indexOf('三甲')>-1||r.level.indexOf('急诊')>-1));
+  const data=kind==='community'
+    ?{wait:'8 分钟',reimb:'85%',crowd:'28%',suit:r.suitCommunity}
+    :{wait:'45 分钟',reimb:'55%',crowd:'88%',suit:r.suitTertiary};
+  return '<div class="compare-card'+(isRec?' recommended':'')+'">'+
+    (isRec?'<span class="rec-flag">推荐</span>':'')+
+    '<div class="compare-name"><span>'+h(kind==='community'?'社区卫生服务中心':'三甲综合医院')+'</span><span class="badge '+(kind==='community'?'ok':'warn')+'">'+h(name)+'</span></div>'+
+    '<div class="compare-list">'+
+      '<div class="compare-row"><span class="k">预计候诊</span><span class="v">'+h(data.wait)+'</span></div>'+
+      '<div class="compare-row"><span class="k">医保报销</span><span class="v">'+h(data.reimb)+'</span></div>'+
+      '<div class="compare-row"><span class="k">当前拥挤度</span><span class="v">'+h(data.crowd)+'</span></div>'+
+    '</div>'+
+    '<div class="suitability">'+h(data.suit)+'</div>'+
+  '</div>';
+}
+
+function triageSide(t){
+  if(t.stage==='result'){
+    return '<div style="display:flex;flex-direction:column;gap:16px">'+
+    '<div class="card" style="padding:20px">'+
+      '<div class="card-head"><span class="card-title">'+ICON.file+'<span>本次判断依据</span></span></div>'+
+      '<div class="summary-card" style="border:none;padding:0">'+
+        '<div class="sum-row"><span class="sum-key">主诉</span><span class="sum-val">'+h(t.symptom)+'</span></div>'+
+        '<div class="sum-row"><span class="sum-key">年龄</span><span class="sum-val">'+(t.age?h(t.age)+' 岁':'未填写')+'</span></div>'+
+        '<div class="sum-row"><span class="sum-key">持续</span><span class="sum-val">'+h(t.duration||'未填写')+'</span></div>'+
+        '<div class="sum-row"><span class="sum-key">追问</span><span class="sum-val">'+h(t.answers.length?t.answers.join('；'):'未触发追问（症状已直接命中分级规则）')+'</span></div>'+
+      '</div>'+
+      '<div style="margin-top:14px;font-size:11px;color:var(--ink-3);line-height:1.7">这是"可解释"的部分：风险分级来自关键词与追问答案的确定性规则，推荐理由来自机构实时号源/报销/拥挤度的确定性计算，每一步都可复核，不存在模型黑箱。</div>'+
+    '</div>'+
+    triageRulesCard()+
+    '</div>';
+  }
+  return triageRulesCard();
+}
+function triageRulesCard(){
+  return '<div class="card" style="padding:20px">'+
+    '<div class="card-head"><span class="card-title">'+ICON.steth+'<span>分级规则（兜底）</span></span><span class="badge line">可复核</span></div>'+
+    '<div style="display:flex;flex-direction:column;gap:9px">'+
+      ruleRow('danger','高危关键词 → 三甲急诊 / 120','胸痛伴大汗、呼吸困难、意识障碍、大出血、抽搐、言语不清')+
+      ruleRow('warn','中危 → 二级医院','持续高热、剧烈腹痛、反复呕吐、明显脱水')+
+      ruleRow('ok','轻症 → 社区首诊','低热、轻微咳嗽、轻度腹泻、一般头晕')+
+      ruleRow('blue','慢病复诊 → 社区慢病门诊','高血压、糖尿病规律随访与配药')+
+    '</div>'+
+    '<div style="margin-top:14px;padding:11px;border-radius:11px;background:var(--blue-soft);font-size:11px;color:var(--ink-3);line-height:1.7">演示提示：输入"胸闷、高血压、持续半小时"会命中高危分支；输入"轻微咳嗽发热"会落到社区首诊。</div>'+
+  '</div>';
+}
+function ruleRow(kind,title,desc){
+  const color=kind==='danger'?'var(--danger)':kind==='warn'?'var(--warn)':kind==='ok'?'var(--ok)':'var(--blue)';
+  return '<div style="display:flex;gap:10px;align-items:flex-start">'+
+    '<span style="width:7px;height:7px;border-radius:50%;background:'+color+';margin-top:6px;flex:none"></span>'+
+    '<span style="display:flex;flex-direction:column;gap:1px"><span style="font-size:12.5px;font-weight:600">'+h(title)+'</span><span style="font-size:11px;color:var(--ink-3);line-height:1.6">'+h(desc)+'</span></span>'+
+  '</div>';
+}
+
+/* ===== 视图：资源匹配 ===== */
+function matchScore(x){
+  const s=60 + x.slots*1.2 - x.queue*0.35 + x.reimb*0.22 - x.wait*0.6 - x.distance*1.5;
+  return Math.max(8,Math.min(98,Math.round(s)));
+}
+function viewMatch(){
+  const fl=S.filterLevel||'';
+  const fr=S.filterReferral||'';
+  const list=HOSPITALS.filter(function(x){
+    if(fl && x.level!==fl)return false;
+    if(fr==='1' && !x.referral)return false;
+    return true;
+  }).sort(function(a,b){
+    if(S.matchSort==='distance')return a.distance-b.distance;
+    if(S.matchSort==='wait')return a.wait-b.wait;
+    if(S.matchSort==='reimb')return b.reimb-a.reimb;
+    return matchScore(b)-matchScore(a);
+  });
+  return ''+
+  '<div class="view">'+
+    '<div class="page-head"><div>'+
+      '<div class="eyebrow">Resource Matching</div>'+
+      '<h1 class="page-title">资源匹配与预约</h1>'+
+      '<div class="page-sub">按距离、排队、报销、机构能力与拥挤度综合排序（模拟号源）</div>'+
+    '</div><button class="btn btn-outline" data-act="go" data-view="triage"><span>先做 AI 导诊</span>'+ICON.ai+'</button></div>'+
+
+    '<div class="toolbar">'+
+      '<div class="toolbar-group"><span class="toolbar-label">排序</span>'+
+        sortBtn('ai','AI 推荐')+sortBtn('distance','距离最近')+sortBtn('wait','候诊最短')+sortBtn('reimb','报销最高')+
+      '</div>'+
+      '<div class="toolbar-group" style="margin-left:auto"><span class="toolbar-label">筛选</span>'+
+        '<select class="filter-select" data-act="filter-level">'+
+          '<option value="">全部等级</option>'+
+          ['社区','二级','三甲','专科'].map(function(l){return '<option value="'+h(l)+'"'+((S.filterLevel===l)?' selected':'')+'>'+h(l)+'</option>';}).join('')+
+        '</select>'+
+        '<select class="filter-select" data-act="filter-referral">'+
+          '<option value="">可转诊不限</option>'+
+          '<option value="1"'+((S.filterReferral==='1')?' selected':'')+'>仅看可转诊</option>'+
+        '</select>'+
+      '</div>'+
+    '</div>'+
+
+    (list.length?'<div class="match-grid">'+list.map(function(x){
+      const score=matchScore(x);
+      return '<div class="card hoverable match-row" style="padding:16px 18px">'+
+        '<div class="match-left">'+
+          '<div class="hosp-badge '+levelClass(x.level)+'">'+h(x.level)+'</div>'+
+          '<div class="match-info">'+
+            '<span class="match-name">'+h(x.name)+'</span>'+
+            '<span class="match-meta">'+h(x.distance.toFixed(1))+' km · 候诊 '+x.wait+' 分 · 余号 '+x.slots+' · 报销 '+x.reimb+'%</span>'+
+            '<span style="display:flex;gap:4px;flex-wrap:wrap;margin-top:3px">'+x.tags.map(function(t){return '<span class="tag">'+h(t)+'</span>';}).join('')+'</span>'+
+          '</div>'+
+        '</div>'+
+        '<div class="match-right">'+
+          '<div class="match-score"><span class="score-num">'+score+'</span><span class="score-label">匹配分</span></div>'+
+          '<button class="btn btn-outline btn-sm" data-act="detail" data-id="'+x.id+'">详情</button>'+
+          '<button class="btn btn-primary btn-sm" data-act="book" data-id="'+x.id+'">预约</button>'+
+        '</div>'+
+      '</div>';
+    }).join('')+'</div>':'<div class="card empty-state"><span class="empty-icon">'+ICON.pin+'</span><span class="empty-title">没有符合条件的机构</span><span class="empty-desc">把等级筛选改回"全部等级"，或确认该机构是否支持转诊。</span></div>')+
+
+    '<div style="margin-top:16px;font-size:11px;color:var(--ink-3)">匹配分 = 60 + 号源 × 1.2 − 排队 × 0.35 + 报销 × 0.22 − 候诊 × 0.6 − 距离 × 1.5，仅用于演示排序逻辑。</div>'+
+  '</div>';
+}
+function sortBtn(key,label){
+  return '<button class="sort-btn'+(S.matchSort===key||(!S.matchSort&&key==='ai')?' active':'')+'" data-act="sort" data-key="'+key+'"><span>'+h(label)+'</span></button>';
+}
+
+/* ===== 视图：转诊 ===== */
+function viewReferral(){
+  return ''+
+  '<div class="view">'+
+    '<div class="page-head"><div>'+
+      '<div class="eyebrow">Two-way Referral</div>'+
+      '<h1 class="page-title">双向转诊协同</h1>'+
+      '<div class="page-sub">提交 → 基层审核 → 上级接收 → 号源预留 → 完成 → 下转随访</div>'+
+    '</div><span class="badge blue">闭环可追溯</span></div>'+
+    '<div class="referral-grid">'+
+      '<div class="card form-card">'+
+        '<div class="card-head"><span class="card-title">'+ICON.swap+'<span>发起转诊</span></span><span class="card-note">上转 / 下转</span></div>'+
+        '<div class="form-grid">'+
+          '<div class="form-field"><span>患者姓名</span><input id="rfName" value="王建国"></div>'+
+          '<div class="form-field"><span>年龄 / 性别</span><input id="rfAge" value="58 / 男"></div>'+
+          '<div class="form-field"><span>当前机构</span><select id="rfFrom"><option>城西社区卫生服务中心</option><option>东湖社区卫生服务中心</option><option>滨江社区卫生服务中心</option></select></div>'+
+          '<div class="form-field"><span>目标医院</span><select id="rfTo"><option>市第一人民医院</option><option>省人民医院</option><option>市第二人民医院</option><option>区中医院</option><option>市妇幼保健院</option></select></div>'+
+          '<div class="form-field"><span>目标科室</span><select id="rfDept"><option>心血管内科</option><option>呼吸内科</option><option>神经内科</option><option>儿科</option><option>康复医学科</option><option>内分泌科</option></select></div>'+
+          '<div class="form-field"><span>紧急程度</span><select id="rfUrg"><option>紧急</option><option>常规</option><option>择期</option></select></div>'+
+          '<div class="form-field full"><span>主诉 / 现病史</span><textarea id="rfComplaint">胸闷伴血压升高 30 分钟，既往高血压 8 年，今晨自测 168/102 mmHg。</textarea></div>'+
+          '<div class="form-field full"><span>已做检查</span>'+
+            '<div class="check-grid" id="rfChecks">'+
+              ['心电图','血压测量','血常规','血糖','肝肾功能','影像检查'].map(function(x){
+                return '<button class="check-chip'+(x==='心电图'||x==='血压测量'?' on':'')+'" data-act="check-toggle" data-item="'+h(x)+'"><span>'+h(x)+'</span></button>';
+              }).join('')+
+            '</div>'+
+          '</div>'+
+        '</div>'+
+        '<div style="display:flex;gap:9px;margin-top:15px">'+
+          '<button class="btn btn-primary" data-act="referral-generate" style="flex:1"><span>生成 AI 转诊摘要单</span>'+ICON.ai+'</button>'+
+          '<button class="btn btn-outline" data-act="referral-submit"><span>直接提交</span></button>'+
+        '</div>'+
+        '<div style="margin-top:10px;font-size:11px;color:var(--ink-3);line-height:1.7">摘要单由结构化模板拼装生成：基本信息 + 主诉 + 现病史 + 初步评估 + 已做检查 + 建议科室 + 转诊理由，全程可编辑、可复核。</div>'+
+      '</div>'+
+      '<div style="display:flex;flex-direction:column;gap:16px">'+
+        '<div class="card" style="padding:20px">'+
+          '<div class="card-head"><span class="card-title">'+ICON.file+'<span>AI 标准转诊摘要单</span></span><span class="badge teal">已生成</span></div>'+
+          '<div class="summary-card" id="rfSummary">'+referralSummaryHtml()+'</div>'+
+        '</div>'+
+        '<div class="card" style="padding:20px">'+
+          '<div class="card-head"><span class="card-title">'+ICON.clock+'<span>转诊状态</span></span><span class="card-note" id="rfStageNote">当前：'+h(STAGES[S.referralStage||0])+'</span></div>'+
+          '<div class="timeline" id="rfTimeline">'+timelineHtml(S.referralStage||0)+'</div>'+
+          '<button class="btn btn-soft btn-sm" style="margin-top:14px;width:100%" data-act="referral-advance"><span>推进流程（演示）</span>'+ICON.arrow+'</button>'+
+        '</div>'+
+      '</div>'+
+    '</div>'+
+    '<div class="section-head" style="margin-top:22px"><div class="section-title"><span class="dot"></span><span>本区域转诊单</span></div><span class="section-hint">共 '+S.referrals.length+' 条</span></div>'+
+    '<div class="list-stack">'+S.referrals.map(referralRow).join('')+'</div>'+
+  '</div>';
+}
+function readReferralForm(){
+  const g=function(id,def){
+    const el=document.getElementById(id);
+    return (el&&String(el.value).trim())?String(el.value).trim():def;
+  };
+  const checks=[];
+  const wrap=document.getElementById('rfChecks');
+  if(wrap){wrap.querySelectorAll('.check-chip.on').forEach(function(c){checks.push(c.dataset.item);});}
+  if(!checks.length)checks.push('心电图','血压测量');
+  return {
+    name:g('rfName','王建国'),
+    age:g('rfAge','58 / 男'),
+    from:g('rfFrom','城西社区卫生服务中心'),
+    to:g('rfTo','市第一人民医院'),
+    dept:g('rfDept','心血管内科'),
+    urg:g('rfUrg','紧急'),
+    complaint:g('rfComplaint','胸闷伴血压升高 30 分钟，既往高血压 8 年，今晨自测 168/102 mmHg。'),
+    checks:checks
+  };
+}
+function referralRisk(f){
+  if(/胸闷|胸痛|呼吸困难|意识|昏迷|出血|抽搐|言语不清|口角歪斜/.test(f.complaint))return '高危';
+  if(/高热|剧烈|持续|反复|加重|呕吐/.test(f.complaint))return '中危';
+  return '低危';
+}
+function referralSummaryHtml(f){
+  f=f||readReferralForm();
+  const risk=referralRisk(f);
+  const badge=risk==='高危'?'danger':risk==='中危'?'warn':'ok';
+  const assess=risk==='高危'
+    ? '高危，疑似需急诊评估的急性事件，基层不具备即时影像与介入能力，建议上级医院急诊/专科优先接诊。'
+    : risk==='中危'
+      ? '中危，症状超出基层常规处置范围，建议上级医院完成必要检查后再决定处置层级。'
+      : '低危，符合上级医院常规门诊或专科门诊处置范围，可按预约时段就诊。';
+  const reason=risk==='高危'
+    ? '症状特征与持续时间提示潜在急症风险，需上级医院即时评估；已在区域号源池预留绿色通道号源。'
+    : '基层已完成初步处置与必要检查，为进一步明确诊断与调整方案，需上级医院专科支持。';
+  return ''+
+  '<div class="sum-title"><span>转诊摘要单</span><span class="badge '+badge+'">'+h(risk)+'</span></div>'+
+  '<div class="sum-row"><span class="sum-key">患者</span><span class="sum-val">'+h(f.name)+'，'+h(f.age)+'</span></div>'+
+  '<div class="sum-row"><span class="sum-key">转诊路径</span><span class="sum-val">'+h(f.from)+' → '+h(f.to)+'</span></div>'+
+  '<div class="sum-row"><span class="sum-key">主诉</span><span class="sum-val">'+h(f.complaint)+'</span></div>'+
+  '<div class="sum-row"><span class="sum-key">初步评估</span><span class="sum-val">'+h(assess)+'</span></div>'+
+  '<div class="sum-row"><span class="sum-key">已做检查</span><span class="sum-val">'+h(f.checks.join('、'))+'</span></div>'+
+  '<div class="sum-row"><span class="sum-key">建议科室</span><span class="sum-val">'+h(f.dept)+' · '+h(f.urg)+'</span></div>'+
+  '<div class="sum-row"><span class="sum-key">转诊理由</span><span class="sum-val">'+h(reason)+'</span></div>';
+}
+function timelineHtml(cur){
+  return STAGES.map(function(s,i){
+    const done=i<cur, active=i===cur;
+    return '<div class="tl-item">'+
+      '<span class="tl-rail"><span class="tl-dot'+(done?' done':(active?' active':''))+'"></span>'+(i<STAGES.length-1?'<span class="tl-line'+(done?' done':'')+'"></span>':'')+'</span>'+
+      '<span class="tl-body"><span class="tl-name">'+h(s)+(done?' <span class="badge ok" style="padding:1px 6px;font-size:9.5px">完成</span>':'')+'</span>'+
+        '<span class="tl-time">'+(done?'2026-12-15 14:'+(10+i*7):(active?'进行中':'待处理'))+'</span></span>'+
+    '</div>';
+  }).join('');
+}
+function referralRow(r){
+  const st=r.status;
+  return '<div class="card task-row">'+
+    '<div class="task-main">'+
+      '<div class="task-title"><span>'+h(r.patient)+'</span><span class="badge '+(r.triage==='高危'?'danger':r.triage==='中危'?'warn':'ok')+'">'+h(r.triage)+'</span><span class="badge line">'+h(r.urgency)+'</span></div>'+
+      '<div class="task-desc">'+h(r.from)+' → '+h(r.to)+' · '+h(r.dept)+'</div>'+
+      '<div class="task-meta"><span>'+h(r.complaint)+'</span><span>'+h(r.id)+'</span></div>'+
+    '</div>'+
+    '<div class="task-actions"><span class="badge '+(st>=4?'ok':st>=2?'blue':'warn')+'">'+h(STAGES[st])+'</span></div>'+
+  '</div>';
+}
+
+/* ===== 视图：工作台 ===== */
+function viewWorkbench(){
+  const tab=S.tab||'pending';
+  return ''+
+  '<div class="view">'+
+    '<div class="page-head"><div>'+
+      '<div class="eyebrow">Primary Care Workbench</div>'+
+      '<h1 class="page-title">基层医生工作台</h1>'+
+      '<div class="page-sub">城西社区卫生服务中心 · 陈建国 全科医师</div>'+
+    '</div><div style="display:flex;gap:8px"><span class="badge danger">在办 '+S.referrals.filter(function(r){return r.status<=3;}).length+'</span><span class="badge warn">临期随访 2</span></div></div>'+
+
+    '<div class="kpi-strip" style="margin-bottom:16px">'+
+    kpiCard('今日接诊','42 人次','较昨日 +6',ICON.steth,'ok')+
+    kpiCard('在办转诊',String(S.referrals.filter(function(r){return r.status<=3;}).length)+' 单','含上级接收与号源预留',ICON.swap,'blue')+
+    kpiCard('临期随访','2 例','今天到期 1 例',ICON.bell,'warn')+
+    kpiCard('区域余号','46 个','三甲仅 5 个',ICON.hospital,'ok')+
+  '</div>'+
+  '<div class="tab-bar">'+
+      '<button class="tab-btn'+(tab==='pending'?' active':'')+'" data-act="tab" data-tab="pending"><span>待处理转诊</span></button>'+
+      '<button class="tab-btn'+(tab==='pool'?' active':'')+'" data-act="tab" data-tab="pool"><span>区域号源池</span></button>'+
+      '<button class="tab-btn'+(tab==='follow'?' active':'')+'" data-act="tab" data-tab="follow"><span>慢病随访</span></button>'+
+    '</div>'+
+    (tab==='pending'?workbenchPending():tab==='pool'?workbenchPool():workbenchFollow())+
+  '</div>';
+}
+function workbenchPending(){
+  const list=S.referrals.filter(function(r){return r.status<=3;});
+  return '<div class="list-stack">'+list.map(function(r){
+    return '<div class="card task-row">'+
+      '<div class="task-main">'+
+        '<div class="task-title"><span>'+h(r.patient)+'，'+h(r.age)+' 岁</span><span class="badge '+(r.triage==='高危'?'danger':r.triage==='中危'?'warn':'ok')+'">'+h(r.triage)+'</span><span class="badge line">'+h(STAGES[r.status])+'</span></div>'+
+        '<div class="task-desc">'+h(r.complaint)+'</div>'+
+        '<div class="task-meta"><span>拟转：'+h(r.to)+' · '+h(r.dept)+'</span><span>'+h(r.note)+'</span></div>'+
+      '</div>'+
+      '<div class="task-actions">'+
+        (r.status<=1
+          ? '<button class="btn btn-primary btn-sm" data-act="accept" data-id="'+h(r.id)+'"><span>接收</span></button>'+
+            '<button class="btn btn-outline btn-sm" data-act="return" data-id="'+h(r.id)+'"><span>退回补充</span></button>'
+          : '<button class="btn btn-outline btn-sm" data-act="go" data-view="referral"><span>查看进度</span></button>')+
+      '</div>'+
+    '</div>';
+  }).join('')+
+  '<div class="card" style="padding:16px;border-style:dashed;text-align:center;font-size:12px;color:var(--ink-3)">'+ICON.check+' 演示：点击"接收"会推进转诊状态并写入时间轴。</div>'+
+  '</div>';
+}
+function workbenchPool(){
+  const rows=HOSPITALS.slice(0,6);
+  return '<div class="card" style="padding:6px 12px 12px">'+
+    '<table class="pool-table"><thead><tr><th>机构</th><th>层级</th><th>余号</th><th>排队</th><th>拥挤度</th><th>操作</th></tr></thead><tbody>'+
+    rows.map(function(x){
+      return '<tr><td><span>'+h(x.name)+'</span></td><td><span class="badge '+(x.level==='三甲'?'blue':x.level==='社区'?'ok':'line')+'">'+h(x.level)+'</span></td>'+
+      '<td><span style="font-weight:650;color:'+(x.slots<=3?'var(--danger)':'var(--ok)')+'">'+x.slots+'</span></td><td><span>'+x.queue+' 人</span></td>'+
+      '<td><span class="mini-track"><span class="fill '+(x.crowd>=80?'warn':'')+'" style="width:'+x.crowd+'%;display:block"></span></span> <span style="font-size:10.5px;color:var(--ink-3)">'+x.crowd+'%</span></td>'+
+      '<td>'+(x.slots<=3?'<button class="btn btn-soft btn-sm" data-act="pool-request" data-id="'+x.id+'"><span>申请号源</span></button>':'<button class="btn btn-outline btn-sm" data-act="detail" data-id="'+x.id+'"><span>查看</span></button>')+'</td></tr>';
+    }).join('')+
+    '</tbody></table>'+
+    '<div style="margin-top:11px;font-size:11px;color:var(--ink-3);padding-left:4px">号源池按日更新；三甲余号紧张时，一键申请绿色通道由上级医院确认。</div>'+
+  '</div>';
+}
+function workbenchFollow(){
+  const list=[
+    {name:'李秀兰',age:64,tag:'高血压',last:'12-12 142/88',next:'12-19',status:'正常'},
+    {name:'赵国强',age:71,tag:'2 型糖尿病',last:'12-10 空腹 7.8',next:'12-17',status:'偏高'},
+    {name:'孙丽',age:59,tag:'高血压+糖尿病',last:'12-08 158/96',next:'今天',status:'逾期'}
+  ];
+  return '<div class="list-stack">'+list.map(function(x){
+    const cls=x.status==='逾期'?'danger':x.status==='偏高'?'warn':'ok';
+    return '<div class="card task-row">'+
+      '<div class="task-main">'+
+        '<div class="task-title"><span>'+h(x.name)+'</span><span class="tag">'+h(x.tag)+'</span><span class="badge '+cls+'">'+h(x.status)+'</span></div>'+
+        '<div class="task-desc">最近记录：'+h(x.last)+' · 下次随访：'+h(x.next)+'</div>'+
+      '</div>'+
+      '<div class="task-actions"><button class="btn btn-outline btn-sm" data-act="follow-call" data-name="'+h(x.name)+'"><span>发起随访</span></button></div>'+
+    '</div>';
+  }).join('')+'</div>';
+}
+
+/* ===== 视图：我的 ===== */
+function viewProfile(){
+  return ''+
+  '<div class="view">'+
+    '<div class="page-head"><div>'+
+      '<div class="eyebrow">My Health</div>'+
+      '<h1 class="page-title">我的健康档案</h1>'+
+      '<div class="page-sub">就诊记录、慢病标签与家庭医生签约状态</div>'+
+    '</div></div>'+
+    '<div class="profile-grid">'+
+      '<div style="display:flex;flex-direction:column;gap:16px">'+
+        '<div class="card profile-hero">'+
+          '<div class="profile-top">'+
+            '<div class="big-avatar">王</div>'+
+            '<div><div class="profile-name">王建国</div><div class="profile-meta">男 · 58 岁 · 城西街道</div></div>'+
+          '</div>'+
+          '<div class="info-grid">'+
+            '<div class="info-cell"><span class="info-label">医保类型</span><span class="info-value">职工医保</span></div>'+
+            '<div class="info-cell"><span class="info-label">签约医生</span><span class="info-value">陈建国（全科）</span></div>'+
+            '<div class="info-cell"><span class="info-label">慢病标签</span><span class="info-value">高血压 2 级</span></div>'+
+            '<div class="info-cell"><span class="info-label">风险分层</span><span class="info-value" style="color:var(--warn)">中风险</span></div>'+
+          '</div>'+
+          '<div style="display:flex;gap:8px"><button class="btn btn-primary btn-sm" style="flex:1" data-act="go" data-view="triage"><span>快速导诊</span></button><button class="btn btn-outline btn-sm" style="flex:1" data-act="go" data-view="match"><span>预约挂号</span></button></div>'+
+        '</div>'+
+        '<div class="card" style="padding:18px">'+
+          '<div class="card-head"><span class="card-title">'+ICON.bell+'<span>待办提醒</span></span></div>'+
+          '<div style="display:flex;flex-direction:column;gap:9px">'+
+            '<div class="record-row"><span class="record-icon">'+ICON.heart+'</span><span class="record-main"><span class="record-title">血压复测提醒</span><span class="record-desc">今日 19:00 前完成家庭自测</span></span></div>'+
+            '<div class="record-row"><span class="record-icon">'+ICON.file+'</span><span class="record-main"><span class="record-title">转诊单待确认</span><span class="record-desc">市第一人民医院心血管内科 · 号源预留</span></span></div>'+
+          '</div>'+
+        '</div>'+
+      '</div>'+
+      '<div style="display:flex;flex-direction:column;gap:16px">'+
+        '<div class="card" style="padding:20px">'+
+          '<div class="card-head"><span class="card-title">'+ICON.clock+'<span>历史记录</span></span><span class="card-note">导诊 / 预约 / 转诊</span></div>'+
+          '<div class="record-list" id="profileRecords">'+
+            (S.appointments.length?S.appointments.map(function(a){
+              return '<div class="record-row"><span class="record-icon" style="background:var(--teal-soft);color:var(--teal)">'+ICON.check+'</span><span class="record-main"><span class="record-title">预约 ' +h(a.hospital)+'</span><span class="record-desc">'+h(a.dept)+' · '+h(a.slot)+' · '+h(a.id)+'</span></span><span class="record-side">已预约</span></div>';
+            }).join(''):'')+
+            S.triageHistory.map(function(t){
+              return '<div class="record-row"><span class="record-icon">'+ICON.ai+'</span><span class="record-main"><span class="record-title">导诊：'+h(t.sym)+'</span><span class="record-desc">'+h(t.risk)+' · 建议'+h(t.level)+' · '+h(t.dept)+'</span></span><span class="record-side">'+h(t.time)+'</span></div>';
+            }).join('')+
+            S.referrals.filter(function(r){return r.patient==='王建国';}).map(function(r){
+              return '<div class="record-row"><span class="record-icon" style="background:var(--warn-soft);color:var(--warn)">'+ICON.swap+'</span><span class="record-main"><span class="record-title">转诊 '+h(r.to)+'</span><span class="record-desc">'+h(r.dept)+' · '+h(STAGES[r.status])+'</span></span><span class="record-side">'+h(r.id)+'</span></div>';
+            }).join('')+
+            '<div class="record-row"><span class="record-icon">'+ICON.chart+'</span><span class="record-main"><span class="record-title">体检报告（2026-11）</span><span class="record-desc">血脂偏高，建议复查</span></span><span class="record-side">已归档</span></div>'+
+          '</div>'+
+        '</div>'+
+        '<div class="card" style="padding:20px">'+
+          '<div class="card-head"><span class="card-title">'+ICON.shield+'<span>健康档案摘要</span></span><span class="badge line">模拟数据</span></div>'+
+          '<div class="info-grid">'+
+            '<div class="info-cell"><span class="info-label">最近血压</span><span class="info-value">142 / 88</span></div>'+
+            '<div class="info-cell"><span class="info-label">最近空腹血糖</span><span class="info-value">5.9 mmol/L</span></div>'+
+            '<div class="info-cell"><span class="info-label">过敏史</span><span class="info-value">青霉素</span></div>'+
+            '<div class="info-cell"><span class="info-label">家族史</span><span class="info-value">父亲高血压</span></div>'+
+          '</div>'+
+          '<div style="margin-top:12px;font-size:11px;color:var(--ink-3);line-height:1.7">健康档案为演示用模拟字段，真实部署需对接区域健康信息平台并取得授权。</div>'+
+        '</div>'+
+      '</div>'+
+    '</div>'+
+  '</div>';
+}
+
+/* ===== 视图：成效分析 ===== */
+function viewAnalysis(){
+  const p=REGION_PROFILE[S.region];
+  return ''+
+  '<div class="view">'+
+    '<div class="page-head"><div>'+
+      '<div class="eyebrow">Balance Outcomes</div>'+
+      '<h1 class="page-title">共衡成效分析</h1>'+
+      '<div class="page-sub">'+h(S.region)+' · 调度前后对比（模拟）</div>'+
+    '</div><span class="badge teal">近 6 个月</span></div>'+
+
+    '<div class="kpi-strip">'+
+      kpiCard('基层首诊占比',p.first+'%','目标 65% 已达成',ICON.chart,'ok')+
+      kpiCard('三甲轻症分流率',p.divert+'%','调度后 +11pt',ICON.swap,'blue')+
+      kpiCard('平均候诊时长',p.waitNow+' 分钟',p.waitBefore+' → '+p.waitNow+'，下降 60%',ICON.clock,'warn')+
+      kpiCard('转诊闭环完成',128+' 例','平均响应 14 分钟',ICON.check,'ok')+
+    '</div>'+
+
+    '<div class="chart-grid">'+
+      '<div class="card chart-card">'+
+        '<div class="card-head"><span class="card-title"><span>基层首诊率趋势</span></span><span class="delta">↑ 11pt</span></div>'+
+        lineChart([54,56,58,59,62,p.first],{h:170,labels:['7月','8月','9月','10月','11月','12月'],min:48,max:76})+
+      '</div>'+
+      '<div class="card chart-card">'+
+        '<div class="card-head"><span class="card-title"><span>平均候诊时长</span></span><span class="delta">↓ 60%</span></div>'+
+        lineChart([45,42,36,29,22,p.waitNow],{h:170,labels:['7月','8月','9月','10月','11月','12月'],min:10,max:50,color:'#2563EB'})+
+      '</div>'+
+      '<div class="card chart-card">'+
+        '<div class="card-head"><span class="card-title"><span>三甲轻症分流构成</span></span><span class="card-note">本月</span></div>'+
+        '<div style="display:flex;align-items:center;gap:26px;padding:10px 0">'+
+          '<div style="position:relative;width:150px;height:150px;flex:none">'+donut(p.divert,{size:150,stroke:15,color:'#3B82F6',color2:'#3B82F6',track:'rgba(148,163,184,.22)'})+
+            '<div style="position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center"><span style="font-size:27px;font-weight:730;font-variant-numeric:tabular-nums;line-height:1">'+p.divert+'%</span><span style="font-size:10px;color:var(--ink-3)">已分流至基层</span></div></div>'+
+          '<div style="display:flex;flex-direction:column;gap:11px;font-size:12px">'+
+            '<div style="display:flex;align-items:center;gap:7px"><span class="legend-swatch" style="background:#3B82F6"></span><span>轻症分流至基层 · '+p.divert+'%</span></div>'+
+            '<div style="display:flex;align-items:center;gap:7px"><span class="legend-swatch" style="background:rgba(148,163,184,.45)"></span><span>仍需三甲处置 · '+(100-p.divert)+'%</span></div>'+
+            '<div style="margin-top:2px;font-size:11px;color:var(--ink-3);line-height:1.65">分流率与基层首诊率是两个口径，不可相加。</div>'+
+          '</div>'+
+        '</div>'+
+      '</div>'+
+      '<div class="card chart-card">'+
+        '<div class="card-head"><span class="card-title"><span>共衡指数变化</span></span><span class="badge ok">+4.2</span></div>'+
+        lineChart([66,68,70,72,74,p.index],{h:170,labels:['7月','8月','9月','10月','11月','12月'],min:60,max:86,color:'#0FA98F'})+
+        '<div style="margin-top:10px;font-size:11px;color:var(--ink-3);line-height:1.7">指数 = 基层空闲率、三甲拥挤度、候诊时长、首诊率四项标准化加权，权重可在真实系统中配置。</div>'+
+      '</div>'+
+    '</div>'+
+  '</div>';
+}
+function kpiCard(label,val,foot,icon,kind){
+  const color=kind==='warn'?'var(--warn)':kind==='blue'?'var(--blue)':'var(--ok)';
+  return '<div class="card kpi-card">'+
+    '<span class="kpi-label" style="color:'+color+'">'+icon+'<span>'+h(label)+'</span></span>'+
+    '<span class="kpi-value">'+h(val)+'</span>'+
+    '<span class="kpi-foot">'+h(foot)+'</span>'+
+  '</div>';
+}
+
+/* ===== 弹窗 ===== */
+function openModal(html){
+  document.getElementById('modalRoot').innerHTML='<div class="modal-mask" data-act="modal-mask"><div class="modal">'+html+'</div></div>';
+  document.body.style.overflow='hidden';
+}
+function closeModal(){
+  document.getElementById('modalRoot').innerHTML='';
+  document.body.style.overflow='';
+}
+
+function detailModal(hid){
+  const x=HOSPITALS.filter(function(i){return i.id===hid;})[0];
+  if(!x)return;
+  const docs=doctorsOf(x);
+  openModal(
+    '<div class="modal-head"><div><div class="modal-title">'+h(x.name)+'</div><div class="modal-sub">'+h(x.level)+' · '+h(x.distance.toFixed(1))+' km · 医保报销 '+x.reimb+'%</div></div><button class="modal-close" data-act="modal-close">✕</button></div>'+
+    '<div class="modal-body">'+
+      '<div style="display:grid;grid-template-columns:repeat(4,1fr);gap:9px;margin-bottom:14px">'+
+        '<div class="info-cell"><span class="info-label">预计候诊</span><span class="info-value">'+x.wait+' 分钟</span></div>'+
+        '<div class="info-cell"><span class="info-label">当前排队</span><span class="info-value">'+x.queue+' 人</span></div>'+
+        '<div class="info-cell"><span class="info-label">可用号源</span><span class="info-value">'+x.slots+' 个</span></div>'+
+        '<div class="info-cell"><span class="info-label">拥挤度</span><span class="info-value" style="color:'+(x.crowd>80?'var(--warn)':'var(--ok)')+'">'+x.crowd+'%</span></div>'+
+      '</div>'+
+      '<div style="font-size:12px;color:var(--ink-2);line-height:1.75;margin-bottom:14px">'+h(x.intro)+'</div>'+
+      '<div style="display:flex;gap:5px;flex-wrap:wrap;margin-bottom:16px">'+x.depts.map(function(d){return '<span class="tag">'+h(d)+'</span>';}).join('')+'</div>'+
+      '<div style="font-size:12.5px;font-weight:650;margin-bottom:9px">医生排班与余号</div>'+
+      '<div style="display:flex;flex-direction:column;gap:9px">'+
+        docs.map(function(d){
+          return '<div style="border:1px solid var(--line);border-radius:11px;padding:11px 13px">'+
+            '<div style="display:flex;align-items:center;gap:8px;margin-bottom:8px"><span style="font-size:12.5px;font-weight:650">'+h(d.name)+'</span><span class="badge line">'+h(d.title)+'</span></div>'+
+            '<div style="display:flex;gap:6px;flex-wrap:wrap">'+d.slots.map(function(s){
+              return s.left>0
+                ? '<button class="sort-btn" data-act="pick-slot" data-hid="'+x.id+'" data-doc="'+h(d.name)+'" data-slot="'+h(s.time)+'" data-dept="'+h(x.depts[0])+'"><span>'+h(s.time)+' · 余 '+s.left+'</span></button>'
+                : '<span class="sort-btn" style="opacity:.4;cursor:not-allowed"><span>'+h(s.time)+' · 约满</span></span>';
+            }).join('')+'</div>'+
+          '</div>';
+        }).join('')+
+      '</div>'+
+    '</div>'+
+    '<div class="modal-foot"><button class="btn btn-outline" data-act="modal-close"><span>关闭</span></button><button class="btn btn-primary" data-act="book" data-id="'+x.id+'"><span>去预约</span>'+ICON.arrow+'</button></div>'
+  );
+}
+function doctorsOf(x){
+  const pool=[['陈建国','主任医师'],['刘敏','副主任医师'],['赵磊','主治医师'],['孙雅','医师']];
+  const n=x.level==='三甲'?3:2;
+  return pool.slice(0,n).map(function(d,i){
+    const base=x.level==='三甲'?[0,1,2,0,3]:[3,2,2,3,4];
+    return {name:d[0],title:d[1],slots:[
+      {time:'08:30-09:00',left:base[0]},
+      {time:'09:00-09:30',left:base[1]},
+      {time:'10:00-10:30',left:base[2]},
+      {time:'14:00-14:30',left:base[3]},
+      {time:'15:00-15:30',left:base[4]}
+    ]};
+  });
+}
+function bookModal(hid,preset){
+  const x=HOSPITALS.filter(function(i){return i.id===hid;})[0];
+  if(!x)return;
+  const slotOpts=preset?['今天 '+preset,'今天 14:00-14:30','明天 09:00-09:30']:['今天 14:00-14:30','今天 15:00-15:30','明天 09:00-09:30'];
+  openModal(
+    '<div class="modal-head"><div><div class="modal-title">预约确认</div><div class="modal-sub">'+h(x.name)+' · '+h(x.depts[0])+'</div></div><button class="modal-close" data-act="modal-close">✕</button></div>'+
+    '<div class="modal-body">'+
+      '<div class="form-field" style="margin-bottom:11px"><span>就诊人</span><select><option>王建国（本人）</option><option>李秀兰（家属）</option></select></div>'+
+      '<div class="form-field" style="margin-bottom:11px"><span>就诊时段</span><select id="bookSlot">'+slotOpts.map(function(t){return '<option>'+h(t)+'</option>';}).join('')+'</select></div>'+
+      '<div class="form-field" style="margin-bottom:14px"><span>手机号</span><input value="138****6621"></div>'+
+      '<div style="display:flex;gap:9px;padding:11px 13px;border-radius:11px;background:var(--teal-soft);font-size:11.5px;color:var(--ink-2);line-height:1.7">'+ICON.shield+'<span>预约成功后将生成电子凭证与二维码，就诊时出示即可；爽约 2 次将影响后续预约。</span></div>'+
+    '</div>'+
+    '<div class="modal-foot"><button class="btn btn-outline" data-act="modal-close"><span>取消</span></button><button class="btn btn-primary" data-act="confirm-book" data-id="'+x.id+'"><span>确认预约</span></button></div>'
+  );
+}
+function qrModal(appt){
+  const cells=qrCells(appt.id);
+  openModal(
+    '<div class="modal-head"><div><div class="modal-title">预约成功</div><div class="modal-sub">'+h(appt.hospital)+' · '+h(appt.dept)+' · '+h(appt.slot)+'</div></div><button class="modal-close" data-act="modal-close">✕</button></div>'+
+    '<div class="modal-body">'+
+      '<div class="qr-box">'+
+        '<div class="qr-grid">'+cells.map(function(c){return '<span class="qr-cell'+(c?' on':'')+'"></span>';}).join('')+'</div>'+
+        '<span class="qr-id">'+h(appt.id)+'</span>'+
+        '<span style="font-size:11px;color:var(--ink-3)">二维码为演示占位图案，非真实凭证</span>'+
+      '</div>'+
+      '<div style="margin-top:16px;display:grid;grid-template-columns:1fr 1fr;gap:9px">'+
+        '<div class="info-cell"><span class="info-label">就诊人</span><span class="info-value">'+h(appt.patient)+'</span></div>'+
+        '<div class="info-cell"><span class="info-label">医生</span><span class="info-value">'+h(appt.doctor)+'</span></div>'+
+      '</div>'+
+    '</div>'+
+    '<div class="modal-foot"><button class="btn btn-primary" data-act="modal-close"><span>完成</span></button></div>'
+  );
+}
+function qrCells(seed){
+  let s=0;for(let i=0;i<seed.length;i++)s=(s*31+seed.charCodeAt(i))%2147483647;
+  const n=21,arr=[];
+  for(let y=0;y<n;y++)for(let x=0;x<n;x++){
+    let on=false;
+    [[0,0],[n-7,0],[0,n-7]].forEach(function(p){
+      const dx=x-p[0],dy=y-p[1];
+      if(dx>=0&&dx<7&&dy>=0&&dy<7){on=(dx===0||dx===6||dy===0||dy===6||(dx>=2&&dx<=4&&dy>=2&&dy<=4));}
+    });
+    if(!on){s=(s*1103515245+12345)%2147483648;on=((s>>9)&1)===1;}
+    arr.push(on);
+  }
+  return arr;
+}
+
+/* ===== 演示脚本 ===== */
+function scriptModal(){
+  const steps=[
+    ['打开首页共衡大屏','展示综合指数 78.5、基层空闲率 62%、三甲拥挤度 87%，一句话点出"资源失衡 → 调度后改善"。'],
+    ['输入高危症状','在 AI 导诊输入"胸闷、高血压、持续半小时"，命中高危规则直接升级，输出高危 → 三甲心血管内科急诊 / 绿色通道。'],
+    ['输入轻症症状','输入"轻微咳嗽、低热"，经两轮追问输出低危 → 社区首诊，并给出社区 vs 三甲对比卡与推荐理由。'],
+    ['发起上转','在转诊协同生成标准转诊摘要单，点击推进流程，时间轴依次点亮到"号源预留"。'],
+    ['展示下转随访','切基层医生端，工作台看到随访任务与待处理转诊，点击"接收"推进状态。'],
+    ['回到成效大屏','展示基层首诊 65%、候诊 45→18 分钟、分流率 32%、指数趋势。']
+  ];
+  openModal(
+    '<div class="modal-head"><div><div class="modal-title">课堂演示脚本</div><div class="modal-sub">2–3 分钟 · 六步</div></div><button class="modal-close" data-act="modal-close">✕</button></div>'+
+    '<div class="modal-body"><div style="display:flex;flex-direction:column;gap:11px">'+
+      steps.map(function(s,i){
+        return '<div style="display:flex;gap:11px;padding:12px 13px;border:1px solid var(--line);border-radius:12px">'+
+          '<span style="width:22px;height:22px;border-radius:7px;background:var(--grad);color:#fff;font-size:11px;font-weight:700;display:flex;align-items:center;justify-content:center;flex:none">'+(i+1)+'</span>'+
+          '<span style="display:flex;flex-direction:column;gap:3px"><span style="font-size:12.8px;font-weight:650">'+h(s[0])+'</span><span style="font-size:11.5px;color:var(--ink-3);line-height:1.7">'+h(s[1])+'</span></span>'+
+        '</div>';
+      }).join('')+
+    '</div></div>'+
+    '<div class="modal-foot"><button class="btn btn-primary" data-act="modal-close"><span>开始演示</span></button></div>'
+  );
+}
+
+/* ===== 渲染主循环 ===== */
+function go(view){
+  S.view=view;
+  if(location.hash!=='#'+view){location.hash='#'+view;}
+  render();
+  window.scrollTo({top:0,behavior:'auto'});
+}
+
+function render(){
+  document.body.classList.toggle('theme-dark',S.role==='region');
+  renderRoleSwitch();
+  renderTopUser();
+  const app=document.getElementById('app');
+  const nav=ROLE_NAV[S.role];
+  if(!nav.some(function(n){return n[0]===S.view;})){
+    S.view=nav[0][0];
+  }
+  let body='';
+  if(S.view==='dashboard')body=viewDashboard();
+  else if(S.view==='triage')body=viewTriage();
+  else if(S.view==='match')body=viewMatch();
+  else if(S.view==='referral')body=viewReferral();
+  else if(S.view==='profile')body=viewProfile();
+  else if(S.view==='workbench')body=viewWorkbench();
+  else if(S.view==='analysis')body=viewAnalysis();
+  const navBar='<nav class="subnav">'+nav.map(function(n){
+    return '<button class="subnav-btn'+(S.view===n[0]?' active':'')+'" data-act="go" data-view="'+n[0]+'"><span>'+h(n[1])+'</span></button>';
+  }).join('')+'</nav>';
+  app.innerHTML=navBar+body;
+  switchTabIntoView();
+}
+function switchTabIntoView(){
+  if(S.view!=='dashboard'&&S.view!=='analysis')return;
+}
+
+function syncFromHash(){
+  const raw=(location.hash||'').replace(/^#/,'');
+  if(raw)S.view=raw;
+}
+
+/* ===== 交互 ===== */
+document.addEventListener('click',function(e){
+  const el=e.target.closest('[data-act]');
+  if(!el)return;
+  const act=el.dataset.act;
+
+  if(act==='role'){
+    S.role=el.dataset.role;
+    S.view=ROLE_NAV[S.role][0][0];
+    S.tab='pending';
+    location.hash='#'+S.view;
+    render();
+    window.scrollTo({top:0,behavior:'auto'});
+    toast('已切换至 '+({patient:'患者端',doctor:'基层医生端',region:'区域共衡大屏'})[S.role]);
+    return;
+  }
+  if(act==='go'){ go(el.dataset.view); return; }
+  if(act==='region-change')return;
+
+  if(act==='sym-tag'){
+    const tag=el.dataset.tag;
+    const inp=document.getElementById('symInput');
+    let v=inp.value.trim();
+    if(v.indexOf(tag)>-1){v=v.replace(tag,'').replace(/\s+/g,'').replace(/，+/g,'，').replace(/^，|，$/g,'');}
+    else{v=v?(v.replace(/，$/,'')+'，'+tag):tag;}
+    inp.value=v;
+    S.triage.symptom=v;
+    document.querySelectorAll('#symChips .chip').forEach(function(c){c.classList.toggle('on',v.indexOf(c.dataset.tag)>-1);});
+    return;
+  }
+  if(act==='triage-start'){
+    startTriage();return;
+  }
+  if(act==='triage-answer'){
+    answerTriage(el.dataset.opt);return;
+  }
+  if(act==='triage-reset'){
+    S.triage={stage:'input',symptom:'',age:'',duration:'',chronic:false,questions:[],qi:0,answers:[],result:null};
+    render();return;
+  }
+  if(act==='triage-save'){
+    const r=S.triage.result;
+    if(r){
+      const d=new Date();
+      S.triageHistory.unshift({time:(d.getMonth()+1)+'-'+d.getDate()+' '+String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0'),sym:S.triage.symptom,risk:r.risk,level:r.level,dept:r.dept});
+      toast('已保存本次导诊记录（可在"我的"查看）');
+    }
+    return;
+  }
+  if(act==='triage-to-match'){ go('match'); toast('已按导诊结果跳转资源匹配'); return; }
+  if(act==='triage-to-referral'){
+    S.pendingReferral=true;go('referral');toast('已带入导诊结论，可直接生成摘要单');return;
+  }
+  if(act==='detail'){ detailModal(el.dataset.id); return; }
+  if(act==='book'){ closeModal(); bookModal(el.dataset.id); return; }
+  if(act==='pick-slot'){
+    S.pick={hid:el.dataset.hid,doc:el.dataset.doc,slot:el.dataset.slot,dept:el.dataset.dept};
+    closeModal(); bookModal(el.dataset.hid,el.dataset.slot); toast('已选择 '+el.dataset.doc+' '+el.dataset.slot);
+    return;
+  }
+  if(act==='confirm-book'){
+    const x=HOSPITALS.filter(function(i){return i.id===el.dataset.id;})[0];
+    const slotSel=document.getElementById('bookSlot');
+    const slot=slotSel?slotSel.value:'今天 14:00-14:30';
+    const appt={
+      id:'AP20261215'+String(S.appointments.length+1).padStart(3,'0'),
+      hospital:x.name,dept:(S.pick&&S.pick.dept)||x.depts[0],
+      slot:slot,doctor:(S.pick&&S.pick.doc)||'陈建国',patient:'王建国'
+    };
+    S.appointments.unshift(appt);
+    qrModal(appt);
+    return;
+  }
+  if(act==='modal-mask'){
+    if(e.target===el)closeModal();
+    return;
+  }
+  if(act==='modal-close'){ closeModal(); return; }
+  if(act==='sort'){ S.matchSort=el.dataset.key; render(); return; }
+  if(act==='tab'){ S.tab=el.dataset.tab; render(); return; }
+  if(act==='accept'){
+    const id=el.dataset.id;
+    const r=S.referrals.filter(function(x){return x.id===id;})[0];
+    if(r&&r.status<5){r.status+=1;toast('已接收，转诊推进至「'+STAGES[r.status]+'」');render();}
+    return;
+  }
+  if(act==='return'){ toast('已退回，已通知基层医生补充资料'); return; }
+  if(act==='pool-request'){ toast('已向上级医院申请绿色通道号源，等待确认'); return; }
+  if(act==='follow-call'){ toast('正在呼叫 '+el.dataset.name+' …（演示）'); return; }
+  if(act==='check-toggle'){ el.classList.toggle('on'); return; }
+  if(act==='referral-generate'){
+    const f=readReferralForm();
+    const box=document.getElementById('rfSummary');
+    if(box)box.innerHTML=referralSummaryHtml(f);
+    toast('已生成标准转诊摘要单 · 风险分级 '+referralRisk(f));
+    return;
+  }
+  if(act==='referral-submit'){
+    submitReferral();return;
+  }
+  if(act==='referral-advance'){
+    S.referralStage=(S.referralStage||0)+1;
+    if(S.referralStage>=STAGES.length)S.referralStage=STAGES.length-1;
+    const tl=document.getElementById('rfTimeline');
+    if(tl)tl.innerHTML=timelineHtml(S.referralStage);
+    const note=document.getElementById('rfStageNote');
+    if(note)note.textContent='当前：'+STAGES[S.referralStage];
+    toast('流程已推进到「'+STAGES[S.referralStage]+'」');
+    return;
+  }
+  if(act==='demo-script'){ scriptModal(); return; }
+  if(act==='notify'){ toast('暂无新消息（演示环境）'); return; }
+  if(act==='ai-toggle'){ toggleAI(); return; }
+  if(act==='ai-close'){ document.getElementById('aiPanel').classList.remove('open'); return; }
+  if(act==='ai-ask'){ askAI(el.textContent.trim()); return; }
+  if(act==='ai-send'){ sendAI(); return; }
+});
+
+document.addEventListener('change',function(e){
+  const el=e.target.closest('[data-act]');
+  if(!el)return;
+  if(el.dataset.act==='region-change'){
+    S.region=el.value;
+    render();
+    toast('已切换区域：'+S.region);
+    return;
+  }
+  if(el.dataset.act==='filter-level'){
+    S.filterLevel=el.value;
+    render();
+    return;
+  }
+  if(el.dataset.act==='filter-referral'){
+    S.filterReferral=el.value;
+    render();
+    return;
+  }
+});
+
+document.getElementById('aiInput').addEventListener('keydown',function(e){
+  if(e.key==='Enter'){sendAI();}
+});
+
+/* ===== 导诊逻辑 ===== */
+function startTriage(){
+  const sym=(document.getElementById('symInput').value||'').trim();
+  const age=(document.getElementById('ageInput').value||'').trim();
+  const dur=(document.getElementById('durInput').value||'').trim();
+  const chronic=document.getElementById('chronicChk').checked;
+  if(!sym){toast('请先描述主要不适');return;}
+
+  const t=S.triage;
+  t.symptom=sym;t.age=age;t.duration=dur;t.chronic=chronic;
+  t.answers=[];t.qi=0;
+
+  let domain='general';
+  if(/胸闷|胸痛|心慌|心悸|血压|高血压/.test(sym)||chronic)domain='chronic';
+  if(/胸闷|胸痛|心慌|心悸/.test(sym))domain='cardiac';
+  if(/发热|咳嗽|咳痰|咽痛|流涕/.test(sym))domain='resp';
+  if(/腹泻|腹痛|呕吐|胃痛/.test(sym))domain='gi';
+  if(/儿童|孩子|宝宝|岁/.test(sym)&&/腹泻|发热|呕吐/.test(sym))domain='child';
+
+  // 高危直达：不再追问，直接给结果
+  if(HIGH_RISK.test(sym+' '+dur)){
+    t.questions=[];t.stage='result';
+    t.result=buildResult('高危','三甲急诊','急诊科 / 心血管内科',sym,age,dur,true);
+    render();return;
+  }
+  t.questions=TRIAGE_QUESTIONS[domain].slice(0,2);
+  t.stage=t.questions.length?'ask':'result';
+  if(!t.questions.length){
+    t.result=buildResult('低危','社区首诊','全科医学',sym,age,dur,false);
+  }
+  render();
+}
+
+function answerTriage(opt){
+  const t=S.triage;
+  t.answers.push(opt);
+  t.qi+=1;
+  if(t.qi>=t.questions.length){
+    t.stage='result';
+    t.result=deriveResult(t);
+  }
+  render();
+}
+
+function deriveResult(t){
+  const all=t.answers.join(' ');
+  if(HIGH_RISK.test(all+' '+t.duration))return buildResult('高危','三甲急诊','心血管内科 / 急诊科',t.symptom,t.age,t.duration,true);
+  if(/超过 20 分钟|有且明显|39℃ 以上|静息也明显|7 次以上|有血便|嗜睡|拒水/.test(all))
+    return buildResult('中危','二级医院','内科 / 儿科',t.symptom,t.age,t.duration,false);
+  if(CHRONIC.test(t.symptom)||t.chronic)
+    return buildResult('低危','社区慢病门诊','慢病门诊',t.symptom,t.age,t.duration,false);
+  if(/38–39℃|4–6 次|活动后有点|超过 3 天|明显/.test(all))
+    return buildResult('中危','二级医院','内科',t.symptom,t.age,t.duration,false);
+  return buildResult('低危','社区首诊','全科医学',t.symptom,t.age,t.duration,false);
+}
+
+function buildResult(risk,level,dept,sym,age,dur,isEmergency){
+  const high=risk==='高危';
+  const mid=risk==='中危';
+  return {
+    risk:risk,level:level,dept:dept,
+    basis: high?'症状特征命中急危重症判断（持续时间 / 伴随症状）':mid?'追问答案提示需要上级检查支持':'症状与病程符合基层首诊范围',
+    alert: high?'建议立即前往三甲急诊，或直接拨打 120；不要自行驾车。':'',
+    reason: high
+      ? '症状组合提示潜在急性冠脉事件风险，基层不具备即时影像与介入能力，需三甲急诊评估；系统同时为该患者预留转诊绿色通道号源。'
+      : mid
+        ? '当前表现超出基层常规处置范围，建议二级医院完成必要检查后再决定是否上转，避免直接挤占三甲资源。'
+        : '症状轻、病程短，社区具备处置能力；候诊更短、报销比例更高、交叉感染风险更低，符合分级诊疗路径。',
+    suitCommunity: high?'不适合：缺少急诊影像与介入能力，可能延误抢救。':'适合：轻症处置能力完整，候诊 8 分钟，报销 85%。',
+    suitTertiary: high?'适合：具备胸痛中心与急诊介入，可立即评估。':'非必要：候诊 45 分钟、拥挤度 88%，轻症占用急诊资源。'
+  };
+}
+
+function submitReferral(){
+  const f=readReferralForm();
+  const id='R20261215'+String(100+S.referrals.length);
+  S.referrals.unshift({id:id,patient:f.name,age:f.age,sex:'',from:f.from,to:f.to,dept:f.dept,urgency:f.urg,status:0,
+    complaint:f.complaint,triage:referralRisk(f),note:'已生成标准摘要单，等待基层审核'});
+  S.referralStage=0;
+  toast('转诊单 '+id+' 已提交，等待基层审核');
+  render();
+}
+
+/* ===== AI 管家（规则匹配） ===== */
+function toggleAI(){
+  const p=document.getElementById('aiPanel');
+  p.classList.toggle('open');
+  const log=document.getElementById('aiLog');
+  log.innerHTML=S.aiLog.map(function(m){return '<div class="msg '+m.who+'">'+h(m.text)+'</div>';}).join('');
+  log.scrollTop=log.scrollHeight;
+}
+function pushAI(who,text){
+  S.aiLog.push({who:who,text:text});
+  const log=document.getElementById('aiLog');
+  log.innerHTML=S.aiLog.map(function(m){return '<div class="msg '+m.who+'">'+h(m.text)+'</div>';}).join('');
+  log.scrollTop=log.scrollHeight;
+}
+function sendAI(){
+  const inp=document.getElementById('aiInput');
+  const q=(inp.value||'').trim();
+  if(!q)return;
+  inp.value='';
+  pushAI('me',q);
+  setTimeout(function(){askAI(q,false);},320);
+}
+function askAI(q,echo){
+  const panel=document.getElementById('aiPanel');
+  if(!panel.classList.contains('open'))toggleAI();
+  if(echo!==false && q)pushAI('me',q);
+  let a='';
+  if(/胸闷|胸痛|心梗|心脏/.test(q)){
+    a='胸闷胸痛属于需要优先排查的症状。若持续超过 20 分钟，或伴出汗、放射痛、呼吸困难，请立即前往三甲急诊或拨打 120。本原型只做路径建议，不做诊断。';
+  }else if(/发烧|发热|咳嗽|感冒|咽痛/.test(q)){
+    a='低热与轻微咳嗽建议先到城西社区卫生服务中心全科门诊，候诊约 8 分钟、报销 85%。若体温超过 39℃ 持续 3 天，或出现气促，建议转二级医院。';
+  }else if(/腹泻|拉肚子|呕吐/.test(q)){
+    a='成人轻度腹泻可先到社区就诊；儿童腹泻建议到滨江社区（儿科号源充足）或市妇幼保健院。出现血便、明显脱水请立即就医。';
+  }else if(/附近|空闲|号源|哪家/.test(q)){
+    a='当前号源最宽裕的是滨江社区卫生服务中心（余号 15、候诊 6 分钟、拥挤度 22%），其次城西社区（余号 12、候诊 8 分钟）。三甲中市一院余号仅 2 个。';
+  }else if(/报销|医保|比例/.test(q)){
+    a='社区报销约 85%，二级约 70%，三甲约 55%。轻症在社区就诊的自付比例明显更低，且候诊时间约为三甲的 1/5。';
+  }else if(/转诊|上转|下转/.test(q)){
+    a='转诊流程为：提交 → 基层审核 → 上级接收 → 号源预留 → 完成 → 下转随访。可在"转诊协同"页生成标准摘要单并推进状态。';
+  }else if(/高血压|糖尿病|慢病|随访/.test(q)){
+    a='慢病复诊建议在社区慢病门诊完成，报销更高、可开长处方。若血压持续 ≥180/110 或伴头晕胸闷，需转上级医院。';
+  }else{
+    a='我可以帮您判断该去哪一级机构、查询附近号源与报销比例，也可以解释转诊流程。您可以直接描述症状，例如"胸闷持续半小时"。';
+  }
+  pushAI('bot',a);
+}
+
+/* ===== 启动 ===== */
+syncFromHash();
+if(!S.view)S.view='dashboard';
+document.querySelectorAll;
+render();
+window.addEventListener('hashchange',function(){syncFromHash();render();});
+</script>
+</body>
+</html>
